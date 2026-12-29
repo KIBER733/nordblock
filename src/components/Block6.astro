@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { blur } from '../scripts/blur';
 import Button from './ui/Button.astro';
 import Label from './ui/Label.astro';
 import LeadForm from './ui/LeadForm.astro';
@@ -34,7 +35,7 @@ const { label, title, text, tour, phone, email, form, image } = Astro.props;
     </div>
     <LeadForm {...form} id="contact-form" reveal />
   </div>
-  <Image class="photo" data-reveal-image src={image.src} alt={image.alt} format="avif" quality={50} widths={[1440, 1920, 2560, 3840]} sizes="(min-width: 1280px) 100vw, 1106px" />
+  <Image class="photo" data-reveal-image src={image.src} alt={image.alt} format="avif" quality={50} widths={[960, 1200, 1440, 1920, 2560, 3840]} sizes="(min-width: 1280px) 100vw, (min-width: 768px) 1106px, 400px" style={await blur(image.src)} />
 </section>
 
 <style>

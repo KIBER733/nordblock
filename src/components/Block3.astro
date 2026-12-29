@@ -53,8 +53,8 @@ const pad = (value: number) => String(value).padStart(2, '0');
                     alt={model.image.alt}
                     format="avif"
                     quality={50}
-                    widths={[780, 1120, 1536, 1920]}
-                    sizes={`(min-width: 1280px) ${model.wide ? '66vw' : '78vw'}, 100vw`}
+                    widths={[640, 780, 960, 1120, 1536, 1920]}
+                    sizes={`(min-width: 1280px) ${model.wide ? '66vw' : '78vw'}, (min-width: 768px) 100vw, 70vw`}
                   />
                   <div class="info">
                     <div class="name">

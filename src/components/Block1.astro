@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { blur } from '../scripts/blur';
 import star from '../assets/icons/star.svg';
 import Button from './ui/Button.astro';
 import Label from './ui/Label.astro';
@@ -30,8 +31,9 @@ const { label, title, text, primaryCta, secondaryCta, image, figures, testimonia
       alt={image.alt}
       format="avif"
       quality={50}
-      widths={[1440, 1920, 2560, 3344]}
-      sizes="(min-width: 1280px) 100vw, 1106px"
+      widths={[960, 1200, 1440, 1920, 2560, 3344]}
+      sizes="(min-width: 1280px) 100vw, (min-width: 768px) 1106px, 400px"
+      style={await blur(image.src)}
       loading="eager"
       fetchpriority="high"
     />

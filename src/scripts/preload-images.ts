@@ -5,7 +5,9 @@ const PARALLEL = 2;
  * На повільному інтернеті вони не змагаються між собою і здебільшого готові до того, як до них догортають.
  */
 const preload = async () => {
-  const queue = [...document.querySelectorAll<HTMLImageElement>('main img[srcset][loading="lazy"]')];
+  const queue = [...document.querySelectorAll<HTMLImageElement>('main img[srcset][loading="lazy"]')]
+    // Частини фото на мобільному немає (display: none), їх не вантажимо
+    .filter((image) => image.checkVisibility());
   const next = async (): Promise<void> => {
     const image = queue.shift();
     if (!image) return;

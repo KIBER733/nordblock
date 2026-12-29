@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { blur } from '../scripts/blur';
 import chevronLeft from '../assets/icons/chevron-left.svg';
 import chevronRight from '../assets/icons/chevron-right.svg';
 import Button from './ui/Button.astro';
@@ -24,7 +25,7 @@ const previews = items.map((_, index) => items[(index + 1) % items.length]);
   <div class="content">
     <div class="active" data-reveal-image>
       {
-        items.map((item) => (
+        items.map(async (item) => (
           <article class="slide main-slide">
             <Image
               class="photo"
@@ -32,8 +33,9 @@ const previews = items.map((_, index) => items[(index + 1) % items.length]);
               alt={item.image.alt}
               format="avif"
               quality={50}
-              widths={[1120, 1440, 2508]}
-              sizes="(min-width: 1280px) 75vw, 1106px"
+              widths={[960, 1200, 1440, 2508]}
+              sizes="(min-width: 1280px) 75vw, (min-width: 768px) 1106px, 400px"
+              style={await blur(item.image.src)}
             />
             <div class="toolbar">
               <h3 class="name">
@@ -50,9 +52,9 @@ const previews = items.map((_, index) => items[(index + 1) % items.length]);
     <div class="side">
       <div class="previews" data-reveal-image>
         {
-          previews.map((item) => (
+          previews.map(async (item) => (
             <div class="slide preview-slide">
-              <Image class="preview" src={item.image.src} alt="" format="avif" quality={50} widths={[806, 1612]} sizes="(min-width: 1280px) 806px, (min-width: 768px) 100vw, 830px" />
+              <Image class="preview" src={item.image.src} alt="" format="avif" quality={50} widths={[806, 1612]} sizes="(min-width: 1280px) 806px, (min-width: 768px) 100vw, 300px" style={await blur(item.image.src)} />
               <p class="next-name subtitle">
                 {item.name}
                 <span class="next-dot" />

@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { blur } from '../scripts/blur';
 import SectionHeadline from './ui/SectionHeadline.astro';
 
 type Props = CollectionEntry<'home'>['data']['advantages'];
@@ -15,7 +16,7 @@ const { label, title, text, items } = Astro.props;
   <div class="scroll" style={`--count: ${items.length}`}>
     <ul class="list" data-scene>
       {
-        items.map((item) =>
+        items.map(async (item) =>
           item.type === 'photo' ? (
             <li class="cell photo-cell">
               <Image
@@ -26,6 +27,7 @@ const { label, title, text, items } = Astro.props;
                 quality={50}
                 widths={[460, 918]}
                 sizes="25vw"
+                style={await blur(item.image.src)}
               />
             </li>
           ) : (
