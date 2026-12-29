@@ -46,14 +46,21 @@ export const revealText = (element: HTMLElement) =>
     { opacity: 1, xPercent: 0, duration: 0.5, ease: 'power1.inOut', clearProps: 'transform,opacity' },
   );
 
+// Скільки чекати на фото, перш ніж показати замість нього кольорову підкладку
+const IMAGE_TIMEOUT = 600;
+
 /** Зображення або форма: квадратик 1×1 px у верхньому лівому куті розтягується на всю ширину й висоту */
 export async function revealImage(element: HTMLElement) {
-  const image = element instanceof HTMLImageElement ? element : element.querySelector('img');
+  const image = element instanceof HTMLImageElement ? element : element.querySelector<HTMLImageElement>('img[srcset]');
   if (image && !image.complete) {
-    await new Promise((resolve) => {
-      image.addEventListener('load', resolve, { once: true });
-      image.addEventListener('error', resolve, { once: true });
+    const loaded = new Promise<void>((resolve) => {
+      image.addEventListener('load', () => resolve(), { once: true });
+      image.addEventListener('error', () => resolve(), { once: true });
     });
+    // На повільному інтернеті блок не лишається порожнім: росте підкладка, а фото з'являється на ній
+    image.style.background = 'var(--color-400)';
+    loaded.then(() => image.style.removeProperty('background'));
+    await Promise.race([loaded, new Promise((resolve) => setTimeout(resolve, IMAGE_TIMEOUT))]);
   }
 
   gsap.set(element, { clearProps: 'opacity' });

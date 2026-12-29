@@ -30,6 +30,8 @@ const previews = items.map((_, index) => items[(index + 1) % items.length]);
               class="photo"
               src={item.image.src}
               alt={item.image.alt}
+              format="avif"
+              quality={50}
               widths={[1120, 1440, 2508]}
               sizes="(min-width: 1280px) 75vw, 1106px"
             />
@@ -50,7 +52,7 @@ const previews = items.map((_, index) => items[(index + 1) % items.length]);
         {
           previews.map((item) => (
             <div class="slide preview-slide">
-              <Image class="preview" src={item.image.src} alt="" widths={[806, 1612]} sizes="(min-width: 1280px) 806px, (min-width: 768px) 100vw, 830px" />
+              <Image class="preview" src={item.image.src} alt="" format="avif" quality={50} widths={[806, 1612]} sizes="(min-width: 1280px) 806px, (min-width: 768px) 100vw, 830px" />
               <p class="next-name subtitle">
                 {item.name}
                 <span class="next-dot" />

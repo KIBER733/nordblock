@@ -22,6 +22,8 @@ const { label, title, text, items } = Astro.props;
                 class="photo"
                 src={item.image.src}
                 alt={item.image.alt}
+                format="avif"
+                quality={50}
                 widths={[460, 918]}
                 sizes="25vw"
               />

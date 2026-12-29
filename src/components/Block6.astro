@@ -34,7 +34,7 @@ const { label, title, text, tour, phone, email, form, image } = Astro.props;
     </div>
     <LeadForm {...form} id="contact-form" reveal />
   </div>
-  <Image class="photo" data-reveal-image src={image.src} alt={image.alt} widths={[1440, 1920, 2560, 3840]} sizes="(min-width: 1280px) 100vw, 1106px" />
+  <Image class="photo" data-reveal-image src={image.src} alt={image.alt} format="avif" quality={50} widths={[1440, 1920, 2560, 3840]} sizes="(min-width: 1280px) 100vw, 1106px" />
 </section>
 
 <style>
