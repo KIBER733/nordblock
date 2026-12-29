@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../scripts/with-base';
 import Button from './ui/Button.astro';
 
 type Home = CollectionEntry<'home'>['data'];
@@ -34,7 +35,7 @@ const { menuLabel, menuCloseLabel, menu, social, locale, logo, phone, cta } = As
   </div>
   <a
     class="logo"
-    href="/"
+    href={withBase('/')}
     aria-label={logo.alt}
     style={`--logo: url("${logo.src.src}"); aspect-ratio: ${logo.src.width} / ${logo.src.height}`}></a>
   <div class="cta"><Button {...cta} variant="dark" popup /></div>

@@ -1,10 +1,11 @@
 ---
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Footer from '../components/Footer.astro';
 import FormPopup from '../components/FormPopup.astro';
 import Header from '../components/Header.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../scripts/with-base';
 
 export async function getStaticPaths() {
   const pages = await getCollection('legal');
@@ -21,14 +22,15 @@ const home = await getEntry('home', 'home');
 if (!site || !home) throw new Error('Не знайдено src/content/site.json або home.json');
 
 const { header, contact, footer } = home.data;
-const { Content } = await render(page);
+// Внутрішнім посиланням у markdown теж потрібна базова адреса
+const html = page.rendered?.html.replaceAll('href="/', `href="${withBase('/')}`);
 ---
 
 <BaseLayout {...site.data} title={`${page.data.title} | ${site.data.title}`} description={page.data.description}>
   <Header {...header} menu={footer.menu} social={footer.social} />
   <main>
     <h1 class="title h2">{page.data.title}</h1>
-    <div class="text body" lang={page.data.lang}><Content /></div>
+    <div class="text body" lang={page.data.lang} set:html={html} />
   </main>
   <Footer {...footer} />
   <FormPopup {...contact.form} />

@@ -1,6 +1,7 @@
 import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { withBase } from './scripts/with-base';
 
 const site = defineCollection({
   loader: glob({ pattern: 'site.json', base: './src/content' }),
@@ -16,7 +17,8 @@ const site = defineCollection({
 
 const homeSchema = ({ image }: SchemaContext) => {
   const text = z.string();
-  const link = z.object({ label: text, href: text });
+  const href = text.transform(withBase);
+  const link = z.object({ label: text, href });
   const picture = z.object({ src: image(), alt: text });
   const headline = { label: text, title: text, text };
 
@@ -106,7 +108,7 @@ const homeSchema = ({ image }: SchemaContext) => {
       tagline: text,
       menu: z.array(link),
       social: z.array(link),
-      info: z.array(z.object({ label: text, text, href: text.optional() })),
+      info: z.array(z.object({ label: text, text, href: href.optional() })),
       policies: z.array(link),
       copyright: text,
       wordmark: text,
