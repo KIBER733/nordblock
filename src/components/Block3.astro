@@ -1,0 +1,659 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Button from './ui/Button.astro';
+import SectionHeadline from './ui/SectionHeadline.astro';
+
+type Props = CollectionEntry<'home'>['data']['catalog'];
+
+const { label, title, text, ticker, progressLabel, models, banner } = Astro.props;
+const pad = (value: number) => String(value).padStart(2, '0');
+---
+
+<section class="catalog" id="catalog">
+  <SectionHeadline label={label} title={title}>
+    <p class="text body">{text}</p>
+  </SectionHeadline>
+  <div class="content">
+    <div class="track" style={`--count: ${models.length}`}>
+      <div class="stage" data-scene>
+        <div class="ticker" aria-hidden="true">
+          <div class="ticker-line">
+            {
+              Array.from({ length: 4 }, () => (
+                <>
+                  <span class="ticker-word">{ticker}</span>
+                  <span class="ticker-square" />
+                </>
+              ))
+            }
+          </div>
+        </div>
+        <div class="card">
+          <div class="progress">
+            <p class="counter body"><span class="subtitle" data-current>01</span>/{pad(models.length)}</p>
+            <div
+              class="bar"
+              role="progressbar"
+              aria-label={progressLabel}
+              aria-valuemin="1"
+              aria-valuemax={models.length}
+              aria-valuenow="1"
+            >
+              <div class="bar-fill" style={`transform: scaleX(${1 / models.length})`}></div>
+            </div>
+          </div>
+          <div class="slides">
+            {
+              models.map((model) => (
+                <article class="slide">
+                  <Image
+                    class:list={['house', { wide: model.wide }]}
+                    src={model.image.src}
+                    alt={model.image.alt}
+                    widths={[780, 1120, 1536, 1920]}
+                    sizes={`(min-width: 1280px) ${model.wide ? '66vw' : '78vw'}, 100vw`}
+                  />
+                  <div class="info">
+                    <div class="name">
+                      <h3 class="h3">{model.name}</h3>
+                      <p class="area subtitle">{model.area}</p>
+                    </div>
+                    <p class="subtitle">{model.layout}</p>
+                    <dl class="details body">
+                      {model.details.map((detail) => (
+                        <div class="detail">
+                          <dt>{detail.label}</dt>
+                          <dd>{detail.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div class="price">
+                      <p class="subtitle">{model.price}</p>
+                      <Button {...model.cta} variant="light" popup interest={model.name} />
+                    </div>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="banner" data-reveal>
+      <div class="banner-text">
+        <h3 class="h3">{banner.title}</h3>
+        <p class="body">{banner.text}</p>
+      </div>
+      <div class="banner-cta">
+        <p class="offer body">{banner.offer.before}<span class="accent">{banner.offer.accent}</span>{banner.offer.after}</p>
+        <Button {...banner.cta} popup />
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const track = document.querySelector<HTMLElement>('.track')!;
+  const stage = track.querySelector<HTMLElement>('.stage')!;
+  const list = stage.querySelector<HTMLElement>('.slides')!;
+  const slides = [...stage.querySelectorAll('.slide')];
+  const infos = slides.map((slide) => slide.querySelector('.info')!);
+  const card = stage.querySelector<HTMLElement>('.card')!;
+  const houses = [...stage.querySelectorAll<HTMLElement>('.house')];
+  const counter = stage.querySelector('[data-current]')!;
+  const bar = stage.querySelector('.bar')!;
+  const fill = stage.querySelector('.bar-fill')!;
+  const media = gsap.matchMedia();
+  let current = 0;
+
+  // Частка скролу, за яку картка розростається. Решта — перемикання моделей, див. висоту .track::after
+  const GROW = 100 / (100 + 60 * slides.length);
+
+  /** Будинок з'являється знизу догори */
+  const raise = (house: HTMLElement) => {
+    gsap.fromTo(
+      house,
+      { clipPath: 'inset(100% 0% 0% 0%)', y: 60, opacity: 1 },
+      {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        y: 0,
+        duration: 1.2,
+        ease: 'power3.out',
+        overwrite: true,
+        clearProps: 'clipPath,transform,opacity',
+      },
+    );
+  };
+
+  /**
+   * Зміна моделі. Будинки не прозорі: межа йде знизу догори, під нею вже новий, над нею ще попередній.
+   * Опис плавно змінюється.
+   */
+  const change = (next: number, previous: number) => {
+    gsap.killTweensOf([...slides, ...houses, ...infos]);
+    slides.forEach((slide, i) => gsap.set(slide, { autoAlpha: i === next || i === previous ? 1 : 0 }));
+    gsap.set(houses[next], { clearProps: 'transform,opacity' });
+    gsap.set(houses[previous], { clearProps: 'transform' });
+
+    const wipe = { duration: 1, ease: 'power2.inOut' };
+    gsap.fromTo(
+      houses[next],
+      { clipPath: 'inset(100% 0% 0% 0%)' },
+      { clipPath: 'inset(0% 0% 0% 0%)', ...wipe, clearProps: 'clipPath' },
+    );
+    gsap.fromTo(
+      houses[previous],
+      { clipPath: 'inset(0% 0% 0% 0%)' },
+      { clipPath: 'inset(0% 0% 100% 0%)', ...wipe, onComplete: () => void gsap.set(slides[previous], { autoAlpha: 0 }) },
+    );
+    gsap.to(infos[previous], { autoAlpha: 0, duration: 0.4 });
+    gsap.fromTo(infos[next], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, delay: 0.3 });
+  };
+
+  // Перший будинок чекає, доки картка стане достатньо великою
+  let isRaised = false;
+  const raiseFirst = ({ progress }: ScrollTrigger) => {
+    if (isRaised || progress < 0.4) return;
+    isRaised = true;
+    gsap.set(houses[0], { clearProps: 'opacity' });
+    raise(houses[current]);
+  };
+
+  /** Оновлює лічильник і смужку. Повертає false, якщо модель не змінилась */
+  const setCurrent = (index: number) => {
+    if (index === current) return false;
+    current = index;
+    counter.textContent = String(index + 1).padStart(2, '0');
+    bar.setAttribute('aria-valuenow', String(index + 1));
+    gsap.to(fill, { scaleX: (index + 1) / slides.length, duration: 0.6, ease: 'power2.out', overwrite: true });
+    return true;
+  };
+
+  // Мобільний: зменшує фото, щоб картка вмістилась під navbar. Якщо екран зовсім низький,
+  // картка зупиняється так, щоб було видно її низ із кнопкою
+  const fit = () => {
+    stage.style.removeProperty('--house-height');
+    stage.style.removeProperty('--stage-top');
+    if (window.matchMedia('(min-width: 1280px)').matches) return;
+
+    const screen = document.documentElement.clientHeight;
+    const header = document.querySelector<HTMLElement>('.header')!.offsetHeight;
+    const house = stage.querySelector<HTMLElement>('.house')!.offsetHeight;
+    const extra = Math.max(0, stage.offsetHeight - (screen - header));
+    stage.style.setProperty('--house-height', `${Math.max(house - extra, house / 2)}px`);
+
+    const height = stage.offsetHeight;
+    stage.style.setProperty('--stage-top', `${Math.min((screen + header - height) / 2, screen - height)}px`);
+  };
+
+  // Картку тримає на екрані CSS (position: sticky), тут лише перемикання моделей
+  media.add(
+    '(max-width: 767px) and (prefers-reduced-motion: no-preference), (min-width: 1280px) and (prefers-reduced-motion: no-preference)',
+    () => {
+      setCurrent(0);
+      fit();
+      ScrollTrigger.addEventListener('refreshInit', fit);
+
+      ScrollTrigger.create({
+        trigger: track,
+        start: () => `top ${getComputedStyle(stage).top}`,
+        end: () => `+=${track.offsetHeight - stage.offsetHeight}`,
+        invalidateOnRefresh: true,
+        onUpdate: ({ progress }) => {
+          const models = Math.max(0, (progress - GROW) / (1 - GROW));
+          const index = Math.min(slides.length - 1, Math.floor(models * slides.length));
+          const previous = current;
+          if (setCurrent(index)) change(index, previous);
+        },
+      });
+
+      // Спочатку видно лише рядок, потім поверх нього з точки виростає картка
+      gsap.fromTo(
+        card,
+        { scale: 0 },
+        {
+          scale: 1,
+          ease: 'sine.inOut',
+          scrollTrigger: {
+            trigger: track,
+            start: () => `top ${getComputedStyle(stage).top}`,
+            end: () => `+=${(track.offsetHeight - stage.offsetHeight) * GROW}`,
+            // Наздоганяє скрол за секунду, тому росте плавно, а не ривками коліщатка
+            scrub: 1,
+            invalidateOnRefresh: true,
+            onUpdate: raiseFirst,
+            onRefresh: raiseFirst,
+          },
+        },
+      );
+
+      return () => {
+        ScrollTrigger.removeEventListener('refreshInit', fit);
+        gsap.killTweensOf([...slides, ...houses, ...infos]);
+        gsap.set([...slides, ...houses, ...infos], { clearProps: 'all' });
+      };
+    },
+  );
+
+  // На планшеті картка не закріплюється, тож виростає, поки піднімається до центру екрана
+  media.add('(min-width: 768px) and (max-width: 1279px) and (prefers-reduced-motion: no-preference)', () => {
+    gsap.fromTo(
+      card,
+      { scale: 0 },
+      {
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: track,
+          start: 'center bottom',
+          end: 'center center',
+          scrub: 1,
+          onUpdate: raiseFirst,
+          onRefresh: raiseFirst,
+        },
+      },
+    );
+  });
+
+  media.add('(prefers-reduced-motion: no-preference)', () => {
+    if (!isRaised) gsap.set(houses[0], { opacity: 0 });
+
+    // Рядок рівномірно рухається вліво, поки секцію видно
+    const line = gsap.to(stage.querySelector('.ticker-line'), {
+      xPercent: -50,
+      duration: 40,
+      ease: 'none',
+      repeat: -1,
+      paused: true,
+    });
+    ScrollTrigger.create({
+      trigger: track,
+      start: 'top bottom',
+      end: 'bottom top',
+      onToggle: ({ isActive }) => line.paused(!isActive),
+    });
+  });
+
+  // На планшеті моделі гортаються свайпом. Без анімацій: на мобільному теж свайп, на десктопі одна під одною
+  media.add('(min-width: 768px) and (max-width: 1279px), (max-width: 767px) and (prefers-reduced-motion: reduce)', () => {
+    const update = () => setCurrent(Math.round(list.scrollLeft / list.clientWidth));
+
+    update();
+    list.addEventListener('scroll', update, { passive: true });
+    return () => list.removeEventListener('scroll', update);
+  });
+</script>
+
+<style>
+  .catalog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-40);
+  }
+
+  .text {
+    color: var(--color-400);
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  .stage {
+    position: relative;
+  }
+
+  /* Рядок на всю ширину екрана позаду картки */
+  .ticker {
+    position: absolute;
+    inset: 0 calc(var(--page-padding) * -1);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    color: var(--color-500);
+    font-family: var(--font-ticker);
+    font-size: calc(var(--space-100) * 0.64);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    letter-spacing: -0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Відступ у кожного елемента, а не gap: тоді половина рядка точно дорівнює його повтору */
+  .ticker-line {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  .ticker-line > * {
+    flex-shrink: 0;
+    margin-right: var(--space-40);
+  }
+
+  .ticker-word {
+    text-box: trim-both cap alphabetic;
+  }
+
+  .ticker-square {
+    width: var(--space-20);
+    height: var(--space-20);
+    background: currentColor;
+  }
+
+  .card {
+    position: relative;
+    padding-top: var(--space-20);
+    background: var(--color-500);
+    color: var(--color-300);
+  }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: var(--space-20);
+    margin: 0 var(--space-20) var(--space-20);
+  }
+
+  .counter {
+    flex-shrink: 0;
+    width: calc(var(--space-20) * 3);
+  }
+
+  .counter span {
+    color: var(--color-100);
+  }
+
+  .bar {
+    flex: 1;
+    height: 1px;
+    background: var(--color-400);
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--color-brand);
+    transform-origin: left;
+  }
+
+  .slides {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .slide {
+    position: relative;
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    gap: var(--space-20);
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .house {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .info {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-20);
+    padding: 0 var(--space-20) var(--space-20);
+  }
+
+  .name {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-20);
+  }
+
+  .area {
+    flex-shrink: 0;
+  }
+
+  .name h3 {
+    color: var(--color-100);
+  }
+
+  .detail {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-20);
+    padding: var(--space-10) 0;
+    border-top: 1px solid var(--color-400);
+  }
+
+  .detail:last-child {
+    border-bottom: 1px solid var(--color-400);
+  }
+
+  .detail dt {
+    flex-shrink: 0;
+  }
+
+  .detail dd {
+    color: var(--color-100);
+    text-align: right;
+  }
+
+  /* Описи різної довжини, а ціна завжди внизу картки */
+  .price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: var(--space-20);
+    color: var(--color-brand);
+  }
+
+  .banner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+    padding: var(--space-20);
+    background: var(--color-100);
+  }
+
+  .banner-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .banner-text p {
+    color: var(--color-400);
+  }
+
+  .banner-cta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  .accent {
+    color: var(--color-primary);
+  }
+
+  @media (min-width: 768px) {
+    .ticker {
+      font-size: var(--space-200);
+    }
+
+    .ticker-square {
+      width: calc(var(--space-20) * 3);
+      height: calc(var(--space-20) * 3);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .catalog {
+      gap: var(--space-100);
+    }
+
+    .text {
+      flex-shrink: 0;
+      width: calc(var(--space-100) * 3.7);
+    }
+
+    .content {
+      gap: var(--space-40);
+    }
+
+    .card {
+      padding-top: 0;
+    }
+
+    .ticker {
+      font-size: calc(var(--space-100) * 3.36);
+    }
+
+    .ticker-square {
+      width: var(--space-100);
+      height: var(--space-100);
+    }
+
+    .progress {
+      position: absolute;
+      top: var(--space-40);
+      left: var(--space-40);
+      z-index: 1;
+      width: calc(var(--space-100) * 5);
+      margin: 0;
+    }
+
+    .slides {
+      display: block;
+      overflow: visible;
+    }
+
+    .slide {
+      flex-direction: row;
+      align-items: center;
+      aspect-ratio: 1840 / 800;
+      padding: var(--space-40);
+    }
+
+    /* Будинок вищий за картку і виступає над нею, як у макеті */
+    .house {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: auto;
+      max-width: none;
+      height: 105%;
+      aspect-ratio: 1493 / 840;
+    }
+
+    .wide {
+      bottom: 6%;
+      height: 88%;
+      aspect-ratio: 16 / 9;
+    }
+
+    .info {
+      flex: none;
+      width: calc(var(--space-100) * 5);
+      padding: 0;
+    }
+
+    .detail {
+      gap: 0;
+      padding: var(--space-20) 0;
+    }
+
+    .detail dd {
+      max-width: calc(var(--space-100) * 3.7);
+      color: inherit;
+    }
+
+    .price {
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    .banner {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-40);
+      padding: var(--space-40);
+    }
+
+    .banner-text {
+      flex: 1;
+    }
+
+    .banner-cta {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .offer {
+      width: calc(var(--space-100) * 3.1);
+    }
+  }
+
+  /* Усі моделі в одному місці, скрол перемикає видиму */
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference),
+    (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+    /* Картка стоїть по центру екрана під navbar: 100vh виростає, далі 60vh на кожну модель */
+    :global(.js) .stage {
+      position: sticky;
+      top: var(--stage-top, var(--header-height));
+    }
+
+    :global(.js) .track::after {
+      content: '';
+      display: block;
+      height: calc(100vh + 60vh * var(--count));
+    }
+
+    :global(.js) .slides {
+      display: grid;
+      overflow: visible;
+    }
+
+    :global(.js) .slide {
+      grid-area: 1 / 1;
+    }
+
+    :global(.js) .slide:not(:first-child) {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    .house {
+      height: var(--house-height, auto);
+      object-fit: contain;
+    }
+  }
+
+  @media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .stage {
+      top: max(
+        var(--header-height),
+        (100vh + var(--header-height) - (100vw - 2 * var(--page-padding)) * 800 / 1840) / 2
+      );
+    }
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+import { getEntry } from 'astro:content';
+import Block1 from '../components/Block1.astro';
+import Block2 from '../components/Block2.astro';
+import Block3 from '../components/Block3.astro';
+import Block4 from '../components/Block4.astro';
+import Block5 from '../components/Block5.astro';
+import Block6 from '../components/Block6.astro';
+import Footer from '../components/Footer.astro';
+import FormPopup from '../components/FormPopup.astro';
+import Header from '../components/Header.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const site = await getEntry('site', 'site');
+const home = await getEntry('home', 'home');
+if (!site || !home) throw new Error('Не знайдено src/content/site.json або home.json');
+
+const { header, hero, advantages, catalog, gallery, faq, contact, footer } = home.data;
+---
+
+<BaseLayout {...site.data}>
+  <Header {...header} menu={footer.menu} social={footer.social} />
+  <main>
+    <Block1 {...hero} />
+    <Block2 {...advantages} />
+    <Block3 {...catalog} />
+    <Block4 {...gallery} />
+    <Block5 {...faq} />
+    <Block6 {...contact} />
+  </main>
+  <Footer {...footer} />
+  <FormPopup {...contact.form} />
+</BaseLayout>
+
+<script>
+  import { screenScroll } from '../scripts/screen-scroll';
+
+  // Контакти — два екрани: форма, а потім фото цеху разом із футером
+  screenScroll([
+    ...document.querySelectorAll<HTMLElement>(
+      '.hero, .advantages, .catalog, .gallery, .faq, .contact > .content, .contact > .photo',
+    ),
+  ]);
+</script>
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+    padding: var(--space-20) var(--page-padding) 0;
+    /* Описи під'їжджають справа: сторінка не повинна гортатися вбік */
+    overflow-x: clip;
+  }
+
+  @media (min-width: 768px) {
+    main {
+      padding-top: var(--space-40);
+    }
+  }
+</style>

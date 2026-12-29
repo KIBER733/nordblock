@@ -1,0 +1,231 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Props = CollectionEntry<'home'>['data']['footer'];
+
+const { logo, tagline, menu, social, info, policies, copyright, wordmark } = Astro.props;
+---
+
+<footer class="footer body">
+  <div class="grid" data-reveal>
+    <div class="logo">
+      <img src={logo.src.src} width={logo.src.width} height={logo.src.height} alt={logo.alt} />
+      <p class="tagline caption">{tagline}</p>
+    </div>
+    <nav>
+      <ul class="links">{menu.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+    </nav>
+    <ul class="links social">{social.map((link) => <li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>)}</ul>
+    <hr class="divider" />
+    {
+      info.map((item) => (
+        <div class="info">
+          <p class="muted">{item.label}</p>
+          <p class="info-text">
+            {item.href ? <a href={item.href} target="_blank" rel="noopener">{item.text}</a> : item.text}
+          </p>
+        </div>
+      ))
+    }
+    <div class="extra">
+      <ul class="policies">{policies.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+      <p class="muted caption">{copyright}</p>
+    </div>
+  </div>
+  <div class="wordmark" aria-hidden="true"><p data-reveal-letters>{wordmark}</p></div>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-40);
+    margin-top: var(--space-20);
+    padding: var(--space-40) var(--page-padding) var(--space-20);
+    overflow: hidden;
+    background: var(--color-500);
+    color: var(--color-100);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-20);
+  }
+
+  .logo,
+  nav,
+  .social {
+    grid-column: 1 / -1;
+  }
+
+  .logo {
+    justify-self: center;
+  }
+
+  .tagline {
+    display: flex;
+    align-items: center;
+    gap: var(--space-10);
+    padding-top: var(--space-4);
+    white-space: nowrap;
+  }
+
+  .tagline::before {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-brand);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4) var(--space-10);
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .links li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-10);
+  }
+
+  .links li:not(:last-child)::after {
+    content: '';
+    width: var(--space-4);
+    height: var(--space-4);
+    background: var(--color-brand);
+  }
+
+  .divider {
+    grid-column: 1 / -1;
+    height: 1px;
+    border: 0;
+    background: var(--color-400);
+  }
+
+  .info,
+  .extra {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .info-text {
+    max-width: calc(var(--space-100) * 3);
+    white-space: pre-line;
+  }
+
+  .policies {
+    list-style: none;
+  }
+
+  .muted {
+    color: var(--color-300);
+  }
+
+  a:hover {
+    color: var(--color-brand);
+  }
+
+  .wordmark {
+    container-type: inline-size;
+    color: var(--color-brand);
+  }
+
+  /* Літери від краю до краю блоку: ширина слова 5.43em, тому 100 / 5.43 = 18.4cqi.
+     Від'ємний відступ прибирає порожнє поле зліва від «N» */
+  .wordmark p {
+    margin-left: -0.0586em;
+    font-size: 18.4cqi;
+    font-weight: var(--weight-medium);
+    font-kerning: none;
+    line-height: 1;
+    letter-spacing: var(--h3-spacing);
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+  }
+
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .footer {
+      padding-bottom: var(--space-40);
+    }
+
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* Логотип ліворуч, праворуч меню, під ним соцмережі */
+    .logo {
+      grid-row: 1 / 3;
+      grid-column: 1;
+      align-self: center;
+      justify-self: start;
+    }
+
+    nav,
+    .social {
+      grid-column: 2 / -1;
+    }
+
+    .links {
+      justify-content: flex-end;
+    }
+
+    .extra {
+      align-items: flex-end;
+      text-align: right;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .footer {
+      gap: var(--space-100);
+      margin-top: var(--space-40);
+      padding-block: var(--space-100) var(--space-40);
+    }
+
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-40) var(--space-20);
+    }
+
+    .logo,
+    nav {
+      grid-column: auto;
+    }
+
+    .logo {
+      justify-self: start;
+    }
+
+    nav,
+    .social {
+      align-self: center;
+    }
+
+    .links {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+    }
+
+    .links,
+    .links li {
+      gap: var(--space-20);
+    }
+
+    .social {
+      grid-column: 4;
+      justify-self: end;
+    }
+
+    .extra {
+      align-items: flex-end;
+      text-align: right;
+    }
+  }
+</style>

@@ -1,0 +1,90 @@
+/* Джерело: UI-кіт у Figma. База = Mobile, від 768px = планшет, від 1280px = Desktop. */
+:root {
+  /* Кольори */
+  --color-100: #ffffff;
+  --color-100-30: rgb(255 255 255 / 30%);
+  --color-200: #f7f8f3;
+  --color-bg: #e8ece3;
+  --color-300: #b9c3b9;
+  --color-400: #415041;
+  --color-500: #171e19;
+  --color-brand: #d0fa80;
+  --color-primary: #85ac42;
+  --color-error: #f3615c;
+
+  /* Шрифти */
+  --font-heading: 'Overpass Variable', sans-serif;
+  --font-body: 'Inter Tight Variable', sans-serif;
+  --font-ticker: 'IBM Plex Sans', sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+
+  /* Стилі тексту. H1, H2 та Overline: text-transform: uppercase */
+  /* 70px і 52px на екрані 390px, на вужчих зменшуються пропорційно */
+  --h1-size: min(4.375rem, 17.95vw);
+  --h1-line: 0.9;
+  --h1-spacing: -0.1em;
+  --h2-size: min(3.25rem, 13.33vw);
+  --h2-line: 1;
+  --h2-spacing: -0.08em;
+  --h3-size: 2rem;
+  --h3-line: 1;
+  --h3-spacing: -0.05em;
+  --subtitle-size: 1.25rem;
+  --subtitle-line: 1.2;
+  --overline-size: 0.875rem;
+  --overline-line: 1;
+  --body-size: 0.875rem;
+  --body-line: 1.125rem;
+  --caption-size: 0.75rem;
+  --caption-line: 1rem;
+  --button-big-size: 1.25rem;
+  --button-big-line: 1.25rem;
+  --button-small-size: 1rem;
+  --button-small-line: 1.25rem;
+
+  /* Відступи: шкала значень, використаних у макеті */
+  --space-4: 0.25rem;
+  --space-10: 0.625rem;
+  --space-20: 1.25rem;
+  --space-30: 1.875rem;
+  --space-40: 2.5rem;
+  --space-100: 6.25rem;
+  --space-200: 12.5rem;
+
+  /* Логотип 30px + відступи 20px + лінія 1px */
+  --header-height: calc(var(--space-30) + var(--space-20) * 2 + 1px);
+  --page-padding: var(--space-20);
+  --section-gap: var(--space-100);
+}
+
+/* Планшет: тексти десктопні, заголовки зменшуються лише там, де не вміщаються в ширину */
+@media (min-width: 768px) {
+  :root {
+    --h1-size: min(7.5rem, 11.5vw);
+    --h1-line: 1;
+    --h2-size: min(5.625rem, 9.8vw);
+    --h3-size: min(3rem, 4.6vw);
+    --subtitle-size: 1.5rem;
+    --overline-size: 1.25rem;
+    --body-size: 1rem;
+    --body-line: 1.25rem;
+    --caption-size: 0.875rem;
+
+    --page-padding: var(--space-40);
+  }
+}
+
+/* Від цієї ширини navbar десктопний */
+@media (min-width: 1024px) {
+  :root {
+    /* Кнопка 60px + відступи 40px + лінія 1px */
+    --header-height: calc(var(--space-20) * 3 + var(--space-40) * 2 + 1px);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --section-gap: var(--space-200);
+  }
+}

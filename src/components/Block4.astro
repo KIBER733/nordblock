@@ -1,0 +1,280 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import chevronLeft from '../assets/icons/chevron-left.svg';
+import chevronRight from '../assets/icons/chevron-right.svg';
+import Button from './ui/Button.astro';
+import SectionHeadline from './ui/SectionHeadline.astro';
+
+type Props = CollectionEntry<'home'>['data']['gallery'];
+
+const { label, title, text, prevLabel, nextLabel, cta, items } = Astro.props;
+const arrows = [
+  { icon: chevronLeft, label: prevLabel, step: -1 },
+  { icon: chevronRight, label: nextLabel, step: 1 },
+];
+// Мініатюра праворуч показує наступний проєкт
+const previews = items.map((_, index) => items[(index + 1) % items.length]);
+---
+
+<section class="gallery" id="gallery">
+  <SectionHeadline label={label} title={title}>
+    <p class="text body">{text}</p>
+  </SectionHeadline>
+  <div class="content">
+    <div class="active" data-reveal-image>
+      {
+        items.map((item) => (
+          <article class="slide main-slide">
+            <Image
+              class="photo"
+              src={item.image.src}
+              alt={item.image.alt}
+              widths={[1120, 1440, 2508]}
+              sizes="(min-width: 1280px) 75vw, 1106px"
+            />
+            <div class="toolbar">
+              <h3 class="name">
+                <span class="h3">{item.name}</span>
+                <span class="dot" />
+                <span class="h3">{item.area}</span>
+              </h3>
+              <Button {...cta} popup interest={item.name} />
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    <div class="side">
+      <div class="previews" data-reveal-image>
+        {
+          previews.map((item) => (
+            <div class="slide preview-slide">
+              <Image class="preview" src={item.image.src} alt="" widths={[806, 1612]} sizes="(min-width: 1280px) 806px, (min-width: 768px) 100vw, 830px" />
+              <p class="next-name subtitle">
+                {item.name}
+                <span class="next-dot" />
+                {item.area}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="controls" data-reveal>
+        <p class="counter body" aria-live="polite">
+          <span class="subtitle" data-current>01</span>/{String(items.length).padStart(2, '0')}
+        </p>
+        <div class="arrows">
+          {
+            arrows.map(({ icon, label, step }) => (
+              <button class="arrow" type="button" aria-label={label} data-step={step}>
+                <img src={icon.src} width={icon.width} height={icon.height} alt="" />
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { crossfade } from '../scripts/crossfade';
+
+  const gallery = document.querySelector<HTMLElement>('.gallery')!;
+  const slides = [...gallery.querySelectorAll('.main-slide')];
+  const previews = [...gallery.querySelectorAll('.preview-slide')];
+  const counter = gallery.querySelector('[data-current]')!;
+  let current = 0;
+
+  gallery.querySelectorAll<HTMLButtonElement>('.arrow').forEach((arrow) => {
+    arrow.addEventListener('click', () => {
+      current = (current + Number(arrow.dataset.step) + slides.length) % slides.length;
+      crossfade(slides, current);
+      crossfade(previews, current);
+      counter.textContent = String(current + 1).padStart(2, '0');
+    });
+  });
+</script>
+
+<style>
+  .gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-40);
+  }
+
+  .text {
+    color: var(--color-400);
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  .active {
+    position: relative;
+    height: calc(var(--space-100) * 6.22);
+  }
+
+  .main-slide {
+    position: absolute;
+    inset: 0;
+  }
+
+  .slide:not(:first-child) {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .toolbar {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+    padding: var(--space-20);
+    color: var(--color-100);
+    backdrop-filter: blur(var(--space-10));
+  }
+
+  .name,
+  .next-name {
+    display: flex;
+    align-items: center;
+  }
+
+  .name,
+  .next-name {
+    gap: var(--space-10);
+  }
+
+  .dot {
+    width: var(--space-4);
+    height: var(--space-4);
+    background: var(--color-brand);
+  }
+
+  .next-dot {
+    width: var(--space-4);
+    height: var(--space-4);
+    background: var(--color-primary);
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  .previews {
+    display: grid;
+  }
+
+  .preview-slide {
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .preview {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    max-height: calc(var(--space-100) * 6.22);
+    object-fit: cover;
+  }
+
+  .counter {
+    color: var(--color-400);
+  }
+
+  .counter span {
+    color: var(--color-500);
+  }
+
+  .arrows {
+    display: flex;
+    gap: var(--space-10);
+  }
+
+  .arrow {
+    padding: var(--space-10);
+    background: var(--color-100);
+  }
+
+  .arrow:hover {
+    background: var(--color-brand);
+  }
+
+  @media (min-width: 768px) {
+    .toolbar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .gallery {
+      gap: var(--space-100);
+    }
+
+    .text {
+      flex-shrink: 0;
+      width: calc(var(--space-100) * 3);
+    }
+
+    .content {
+      flex-direction: row;
+      gap: var(--space-100);
+    }
+
+    .active {
+      flex: 1;
+      min-width: 0;
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+
+    .name {
+      gap: var(--space-20);
+    }
+
+    .dot {
+      width: var(--space-10);
+      height: var(--space-10);
+    }
+
+    .side {
+      flex-shrink: 0;
+      justify-content: space-between;
+      width: calc(var(--space-100) * 3);
+    }
+
+    .preview-slide,
+    .controls {
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .controls {
+      gap: var(--space-40);
+    }
+  }
+</style>

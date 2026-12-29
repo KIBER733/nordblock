@@ -1,0 +1,80 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Footer from '../components/Footer.astro';
+import FormPopup from '../components/FormPopup.astro';
+import Header from '../components/Header.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('legal');
+  return pages.map((page) => ({ params: { legal: page.id }, props: { page } }));
+}
+
+interface Props {
+  page: CollectionEntry<'legal'>;
+}
+
+const { page } = Astro.props;
+const site = await getEntry('site', 'site');
+const home = await getEntry('home', 'home');
+if (!site || !home) throw new Error('Не знайдено src/content/site.json або home.json');
+
+const { header, contact, footer } = home.data;
+const { Content } = await render(page);
+---
+
+<BaseLayout {...site.data} title={`${page.data.title} | ${site.data.title}`} description={page.data.description}>
+  <Header {...header} menu={footer.menu} social={footer.social} />
+  <main>
+    <h1 class="title h2">{page.data.title}</h1>
+    <div class="text body" lang={page.data.lang}><Content /></div>
+  </main>
+  <Footer {...footer} />
+  <FormPopup {...contact.form} />
+</BaseLayout>
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-40);
+    padding: var(--space-20) var(--page-padding) 0;
+  }
+
+  @media (min-width: 768px) {
+    main {
+      gap: var(--space-100);
+      padding-top: var(--space-40);
+    }
+  }
+
+  .title {
+    width: 100%;
+    max-width: calc(var(--space-100) * 11.2);
+    text-align: center;
+  }
+
+  .text {
+    width: 100%;
+    max-width: calc(var(--space-100) * 9);
+  }
+
+  .text :global(h2) {
+    font: inherit;
+  }
+
+  .text :global(h2:not(:first-child)) {
+    margin-top: var(--space-20);
+  }
+
+  .text :global(ul) {
+    padding-left: var(--space-20);
+    list-style: disc;
+  }
+
+  .text :global(a) {
+    color: var(--color-primary);
+  }
+</style>

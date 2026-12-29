@@ -1,0 +1,272 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import star from '../assets/icons/star.svg';
+import Button from './ui/Button.astro';
+import Label from './ui/Label.astro';
+
+type Props = CollectionEntry<'home'>['data']['hero'];
+
+const { label, title, text, primaryCta, secondaryCta, image, figures, testimonial } = Astro.props;
+---
+
+<section class="hero" data-reveal-now>
+  <Label text={label} />
+  <div class="headline">
+    <h1 class="h1">{title}</h1>
+    <div class="cta">
+      <p class="cta-text body">{text}</p>
+      <div class="buttons" data-reveal>
+        <Button {...primaryCta} />
+        <Button {...secondaryCta} variant="ghost" />
+      </div>
+    </div>
+  </div>
+  <div class="cover">
+    <Image
+      class="photo"
+      data-reveal-image
+      src={image.src}
+      alt={image.alt}
+      widths={[1440, 1920, 2560, 3344]}
+      sizes="(min-width: 1280px) 100vw, 1106px"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="overlay">
+      <dl class="figures" data-reveal>
+        {
+          figures.map((figure) => (
+            <div class="figure">
+              <dt class="body">{figure.label}</dt>
+              <dd class="h3" data-counter>{figure.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="testimonial" data-reveal>
+        <div class="rating" role="img" aria-label={testimonial.ratingLabel}>
+          {
+            Array.from({ length: testimonial.rating }, () => (
+              <img src={star.src} width={star.width} height={star.height} alt="" />
+            ))
+          }
+        </div>
+        <div class="reviews">
+          {
+            testimonial.items.map((item) => (
+              <figure class="review">
+                <blockquote class="quote body">{item.text}</blockquote>
+                <figcaption class="author caption">
+                  <span>{item.author}</span>
+                  <span class="dot" />
+                  <span>{item.model}</span>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { crossfade } from '../scripts/crossfade';
+
+  const INTERVAL = 5000;
+  const reviews = [...document.querySelectorAll<HTMLElement>('.review')];
+  let current = 0;
+
+  setInterval(() => {
+    current = (current + 1) % reviews.length;
+    crossfade(reviews, current);
+  }, INTERVAL);
+</script>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  .headline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+    margin-top: var(--space-20);
+  }
+
+  .cta {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-20);
+  }
+
+  /* Ширину колонки задають кнопки, текст під неї підлаштовується */
+  .cta-text {
+    width: 0;
+    min-width: 100%;
+    color: var(--color-400);
+  }
+
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .cover {
+    position: relative;
+    height: calc(var(--space-100) * 6.22);
+  }
+
+  .photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: var(--space-20);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-20);
+  }
+
+  .figures {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+    color: var(--color-100);
+  }
+
+  .figure {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-10);
+    padding-bottom: var(--space-20);
+  }
+
+  .figure:not(:last-child) {
+    box-shadow: inset 0 -1px 0 var(--color-100-30);
+  }
+
+  .figure dt {
+    color: var(--color-bg);
+  }
+
+  .testimonial {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--space-20);
+    padding: var(--space-20);
+    box-shadow: inset 0 0 0 1px var(--color-100-30);
+    backdrop-filter: blur(var(--space-10));
+  }
+
+  .rating {
+    display: flex;
+  }
+
+  /* Усі відгуки в одній комірці: висота картки не стрибає при зміні */
+  .reviews {
+    display: grid;
+  }
+
+  .review {
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-20);
+  }
+
+  .review:not(:first-child) {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .quote {
+    color: var(--color-100);
+    text-indent: -0.45em;
+  }
+
+  .author {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-10);
+    color: var(--color-bg);
+  }
+
+  .dot {
+    width: var(--space-4);
+    height: var(--space-4);
+    background: var(--color-brand);
+  }
+
+  @media (min-width: 768px) {
+    .buttons {
+      flex-direction: row;
+    }
+  }
+
+  /* Планшет: дві кнопки порівну на всю ширину */
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .buttons > :global(.button) {
+      flex: 1;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero {
+      gap: var(--space-40);
+    }
+
+    .headline {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: var(--space-40);
+      margin-top: 0;
+    }
+
+    .cover {
+      height: auto;
+      aspect-ratio: 1840 / 1035;
+    }
+
+    .overlay {
+      inset: auto var(--space-40) var(--space-40);
+      flex-direction: row;
+      align-items: flex-end;
+      gap: var(--space-40);
+    }
+
+    .figures {
+      flex-direction: row;
+      gap: var(--space-40);
+    }
+
+    .figure {
+      flex: 0 1 calc(var(--space-100) * 3);
+      gap: var(--space-20);
+      width: calc(var(--space-100) * 3);
+      padding-bottom: 0;
+    }
+
+    .figure:not(:last-child) {
+      box-shadow: inset -1px 0 0 var(--color-100-30);
+    }
+
+    .testimonial {
+      width: calc(var(--space-100) * 3.5);
+    }
+  }
+</style>

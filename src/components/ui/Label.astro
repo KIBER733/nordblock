@@ -1,0 +1,22 @@
+---
+import corner from '../../assets/icons/label-corner.svg';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<p class="label overline" data-reveal>
+  <img src={corner.src} width={corner.width} height={corner.height} alt="" />
+  {text}
+</p>
+
+<style>
+  .label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-10);
+  }
+</style>

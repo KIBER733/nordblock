@@ -1,0 +1,13 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Assets">
+<g id="icon-close" clip-path="url(#clip0_1_2)">
+<path id="Vector" d="M0 10H10V20L0 10Z" fill="white"/>
+<path id="Vector_2" d="M20 10H10V0L20 10Z" fill="white"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_1_2">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

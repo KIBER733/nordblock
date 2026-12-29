@@ -1,0 +1,113 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import LeadForm from './ui/LeadForm.astro';
+
+type Props = CollectionEntry<'home'>['data']['contact']['form'];
+
+const form = Astro.props;
+---
+
+<dialog class="popup" aria-labelledby="popup-title">
+  <LeadForm {...form} id="popup" />
+  <button class="close" type="button" aria-label={form.closeLabel}>
+  </button>
+</dialog>
+
+<script>
+  import { gsap } from 'gsap';
+  import { revealImage } from '../scripts/effects';
+
+  const popup = document.querySelector<HTMLDialogElement>('.popup')!;
+  const form = popup.querySelector('form')!;
+  const interest = popup.querySelector<HTMLSelectElement>('select[name="interest"]')!;
+
+  document.querySelectorAll<HTMLElement>('[data-popup]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      // Порожнє значення лишає список без вибраного пункту
+      interest.value = button.dataset.interest ?? '';
+      interest.dispatchEvent(new Event('change', { bubbles: true }));
+      // Після попередньої відправки знову показуємо поля
+      delete form.dataset.sent;
+      popup.showModal();
+      if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) revealImage(popup);
+    });
+  });
+
+  popup.addEventListener('close', () => {
+    gsap.killTweensOf(popup);
+    gsap.set(popup, { clearProps: 'clipPath' });
+  });
+  popup.querySelector('.close')!.addEventListener('click', () => popup.close());
+  // Форма займає весь поп-ап, тому клік по самому dialog — це клік по тлу
+  popup.addEventListener('click', (event) => {
+    if (event.target === popup) popup.close();
+  });
+</script>
+
+<style>
+  .popup {
+    width: min(100% - var(--page-padding) * 2, var(--space-100) * 7);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    border: 0;
+    overflow: visible;
+    background: none;
+  }
+
+  .popup::backdrop {
+    background: none;
+    backdrop-filter: blur(var(--space-10));
+  }
+
+  .popup :global(.form) {
+    padding-block: var(--space-100);
+  }
+
+  /* Телефон у горизонтальному положенні: форма вища за екран */
+  @media (max-width: 1023px) and (max-height: 599px) {
+    .popup {
+      max-height: 100dvh;
+      overflow-y: auto;
+    }
+  }
+
+  .close {
+    position: absolute;
+    top: var(--space-20);
+    right: var(--space-20);
+    padding: var(--space-10);
+    box-shadow: inset 0 0 0 1px var(--color-100);
+    color: var(--color-100);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .close::before {
+    content: '';
+    display: block;
+    width: var(--space-20);
+    height: var(--space-20);
+    background: currentColor;
+    mask: url('../assets/icons/close.svg') center / contain no-repeat;
+  }
+
+  .close:hover {
+    background: var(--color-100);
+    box-shadow: none;
+    color: var(--color-500);
+  }
+
+  :global(html:has(.popup[open])) {
+    overflow: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    .popup :global(.form) {
+      aspect-ratio: 1;
+      max-height: 100vh;
+    }
+  }
+</style>

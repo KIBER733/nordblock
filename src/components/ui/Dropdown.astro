@@ -1,0 +1,210 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  options: string[];
+}
+
+const { id, name, label, options } = Astro.props;
+const listId = `${id}-list`;
+---
+
+<div class="dropdown body">
+  <!-- Зберігає значення для форми; без JS працює як звичайний список -->
+  <select class="native" name={name} aria-label={label} required>
+    <option value="">{label}</option>
+    {options.map((option) => <option>{option}</option>)}
+  </select>
+  <button
+    class="toggle"
+    type="button"
+    role="combobox"
+    aria-label={label}
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={listId}
+  >
+    <span class="value">{label}</span>
+  </button>
+  <ul class="list" id={listId} role="listbox" aria-label={label} hidden>
+    {
+      options.map((option, index) => (
+        <li class="option" id={`${listId}-${index}`} role="option" aria-selected="false">
+          {option}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.dropdown').forEach((dropdown) => {
+    const native = dropdown.querySelector('select')!;
+    const toggle = dropdown.querySelector<HTMLButtonElement>('.toggle')!;
+    const value = dropdown.querySelector('.value')!;
+    const list = dropdown.querySelector<HTMLElement>('.list')!;
+    const options = [...dropdown.querySelectorAll<HTMLElement>('.option')];
+    const isOpen = () => !list.hidden;
+    let active = -1;
+
+    const setActive = (index: number) => {
+      active = index;
+      options.forEach((option, i) => option.classList.toggle('active', i === index));
+      if (index < 0) toggle.removeAttribute('aria-activedescendant');
+      else toggle.setAttribute('aria-activedescendant', options[index].id);
+    };
+
+    const setOpen = (open: boolean) => {
+      list.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      // Перший пункт нативного списку — підпис, тому зсув на 1
+      setActive(open ? native.selectedIndex - 1 : -1);
+    };
+
+    // Показує поточне значення нативного списку, хоч хто б його змінив
+    const sync = () => {
+      if (native.selectedIndex < 0) native.selectedIndex = 0;
+      const index = native.selectedIndex - 1;
+      const label = native.options[0].text;
+      value.textContent = native.options[native.selectedIndex].text;
+      toggle.classList.toggle('filled', index >= 0);
+      toggle.setAttribute('aria-label', index < 0 ? label : `${label}: ${value.textContent}`);
+      options.forEach((option, i) => option.setAttribute('aria-selected', String(i === index)));
+    };
+
+    const select = (index: number) => {
+      native.selectedIndex = index + 1;
+      native.dispatchEvent(new Event('change', { bubbles: true }));
+      setOpen(false);
+    };
+
+    native.addEventListener('change', sync);
+    window.addEventListener('pageshow', sync);
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    toggle.addEventListener('blur', () => setOpen(false));
+
+    toggle.addEventListener('keydown', (event) => {
+      const last = options.length - 1;
+      const moves: Record<string, number> = {
+        ArrowDown: Math.min(active + 1, last),
+        ArrowUp: Math.max(active - 1, 0),
+        Home: 0,
+        End: last,
+      };
+
+      if (event.key in moves) {
+        event.preventDefault();
+        if (isOpen()) setActive(moves[event.key]);
+        else setOpen(true);
+      } else if (event.key === 'Escape' && isOpen()) {
+        // Закриваємо лише список, а не весь поп-ап
+        event.preventDefault();
+        setOpen(false);
+      } else if ((event.key === 'Enter' || event.key === ' ') && isOpen() && active >= 0) {
+        event.preventDefault();
+        select(active);
+      }
+    });
+
+    options.forEach((option, index) => {
+      // Фокус лишається на кнопці, інакше blur закриє список до кліку
+      option.addEventListener('mousedown', (event) => event.preventDefault());
+      option.addEventListener('mouseenter', () => setActive(index));
+      option.addEventListener('click', () => select(index));
+    });
+  });
+</script>
+
+<style>
+  .dropdown {
+    position: relative;
+    width: 100%;
+  }
+
+  .native,
+  .toggle {
+    width: 100%;
+    /* 2 + 20 + 22 = 44px, висота поля в UI-кіті */
+    padding: calc(var(--space-4) / 2) 0 calc(var(--space-20) + var(--space-4) / 2);
+    box-shadow: inset 0 -1px 0 var(--color-400);
+    color: var(--color-300);
+    font-size: var(--button-small-size);
+    line-height: var(--button-small-line);
+  }
+
+  .native option {
+    color: var(--color-500);
+  }
+
+  :global(.js) .native,
+  :global(html:not(.js)) .toggle {
+    display: none;
+  }
+
+  .toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-10);
+    text-align: left;
+    transition: box-shadow 0.2s;
+  }
+
+  .toggle::after {
+    content: '';
+    width: var(--space-20);
+    height: var(--space-20);
+    background: var(--color-brand);
+    mask: url('../../assets/icons/chevron-bottom.svg') center / contain no-repeat;
+  }
+
+  .toggle:hover,
+  .toggle[aria-expanded='true'],
+  .filled {
+    box-shadow: inset 0 -1px 0 var(--color-brand);
+  }
+
+  .toggle[aria-expanded='false']:not(.filled):hover::after {
+    background: var(--color-100);
+  }
+
+  .toggle[aria-expanded='true']::after {
+    mask-image: url('../../assets/icons/chevron-top.svg');
+  }
+
+  .filled {
+    color: var(--color-100);
+  }
+
+  /* Список поверх форми, щоб вона лишалася квадратною */
+  .list {
+    position: absolute;
+    inset: 100% 0 auto;
+    z-index: 1;
+    /* На низьких екранах список прокручується, а не виходить за край */
+    max-height: calc(var(--space-20) * 12);
+    overflow-y: auto;
+    background: var(--color-500);
+    color: var(--color-100);
+    list-style: none;
+  }
+
+  .option {
+    padding: calc(var(--space-10) + var(--space-4) / 2) var(--space-20);
+    cursor: pointer;
+  }
+
+  .option.active {
+    background: var(--color-brand);
+    color: var(--color-500);
+  }
+
+  @media (min-width: 1024px) {
+    .list {
+      max-height: none;
+      overflow: visible;
+    }
+  }
+</style>

@@ -1,0 +1,171 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Button from './ui/Button.astro';
+import Label from './ui/Label.astro';
+import LeadForm from './ui/LeadForm.astro';
+
+type Props = CollectionEntry<'home'>['data']['contact'];
+
+const { label, title, text, tour, phone, email, form, image } = Astro.props;
+---
+
+<section class="contact" id="contact">
+  <div class="content">
+    <div class="detail">
+      <div class="headline">
+        <Label text={label} />
+        <h2 class="h2">{title}</h2>
+        <p class="text body">{text}</p>
+      </div>
+      <div class="info" data-reveal>
+        <div class="tour">
+          <div class="tour-text">
+            <h3 class="subtitle">{tour.title}</h3>
+            <p class="body">{tour.text}</p>
+          </div>
+          <Button {...tour.cta} variant="dark" full popup interest={tour.interest} />
+        </div>
+        <address class="contacts subtitle">
+          <a href={phone.href}>{phone.label}</a>
+          <a href={email.href}>{email.label}</a>
+        </address>
+      </div>
+    </div>
+    <LeadForm {...form} id="contact-form" reveal />
+  </div>
+  <Image class="photo" data-reveal-image src={image.src} alt={image.alt} widths={[1440, 1920, 2560, 3840]} sizes="(min-width: 1280px) 100vw, 1106px" />
+</section>
+
+<style>
+  .contact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-20);
+  }
+
+  .detail {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-40);
+  }
+
+  .headline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-40);
+  }
+
+  .text {
+    margin-top: calc(var(--space-20) * -1);
+    color: var(--color-400);
+  }
+
+  .info {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-20);
+  }
+
+  .tour {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+    padding: var(--space-20);
+    background: var(--color-100);
+  }
+
+  .tour-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .tour-text p {
+    color: var(--color-400);
+  }
+
+  .contacts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-style: normal;
+  }
+
+  .contacts a {
+    transition: color 0.2s;
+  }
+
+  .contacts a:hover {
+    color: var(--color-primary);
+  }
+
+  .photo {
+    width: 100%;
+    height: calc(var(--space-100) * 6.22);
+    object-fit: cover;
+  }
+
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .content > :global(.form) {
+      padding: var(--space-100);
+    }
+
+    /* Запрошення: текст і кнопка в один ряд */
+    .tour {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tour :global(.button) {
+      width: auto;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .contact,
+    .content {
+      gap: var(--space-40);
+    }
+
+    .content {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .content > :global(.form) {
+      padding-block: var(--space-200);
+    }
+
+    .text {
+      max-width: calc(var(--space-100) * 3.4);
+      margin-top: 0;
+    }
+
+    .info {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .tour {
+      width: calc(var(--space-100) * 3.2);
+    }
+
+    .contacts {
+      align-items: flex-end;
+    }
+
+    .photo {
+      height: auto;
+      aspect-ratio: 1840 / 1080;
+    }
+  }
+</style>

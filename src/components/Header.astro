@@ -1,0 +1,331 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Button from './ui/Button.astro';
+
+type Home = CollectionEntry<'home'>['data'];
+type Props = Home['header'] & Pick<Home['footer'], 'menu' | 'social'>;
+
+const { menuLabel, menuCloseLabel, menu, social, locale, logo, phone, cta } = Astro.props;
+---
+
+<header class="header">
+  <div class="left button-text">
+    <button class="menu" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="when-closed">{menuLabel}</span>
+      <span class="when-open">{menuCloseLabel}</span>
+    </button>
+    <div class="panel" id="menu">
+      <nav>
+        <ul class="menu-list">
+          {menu.map((link) => <li><a class="menu-link h2" href={link.href}>{link.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="panel-contacts">
+        <a class="phone" href={phone.href}><span class="panel-item" style={`--i: ${menu.length}`}>{phone.label}</span></a>
+        <ul class="social body panel-item" style={`--i: ${menu.length + 1}`}>
+          {social.map((link) => <li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <span class="splitter"></span>
+    <button class="locale" type="button" aria-label={`${locale.ariaLabel}: ${locale.label}`}>{locale.label}</button>
+    <span class="splitter"></span>
+    <a class="phone" href={phone.href}>{phone.label}</a>
+  </div>
+  <a
+    class="logo"
+    href="/"
+    aria-label={logo.alt}
+    style={`--logo: url("${logo.src.src}"); aspect-ratio: ${logo.src.width} / ${logo.src.height}`}></a>
+  <div class="cta"><Button {...cta} variant="dark" popup /></div>
+</header>
+
+<script>
+  import { revealLetters } from '../scripts/effects';
+
+  const toggle = document.querySelector<HTMLButtonElement>('.menu')!;
+  const panel = document.querySelector<HTMLElement>('.panel')!;
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+  const setOpen = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
+
+  const links = [...panel.querySelectorAll<HTMLElement>('.menu-link')];
+  let letters: gsap.core.Tween[] = [];
+
+  /** Літери пунктів виїжджають, поки панель розгортається */
+  const playLinks = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (letters.length) letters.forEach((tween) => tween.restart(true));
+    else letters = links.map((link, index) => revealLetters(link, { delay: 0.2 + index * 0.1 }));
+  };
+
+  toggle.addEventListener('click', () => {
+    setOpen(!isOpen());
+    if (isOpen()) playLinks();
+  });
+
+  // Закриваємо після переходу за посиланням і при кліку поза меню
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (toggle.contains(target)) return;
+    if (!panel.contains(target) || target.closest('.menu-link')) setOpen(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isOpen()) return;
+    setOpen(false);
+    toggle.focus();
+  });
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-20);
+    padding: var(--space-20) var(--page-padding);
+    border-bottom: 1px solid var(--color-300);
+    background: var(--color-bg);
+  }
+
+  /* Після завантаження з'їжджає згори */
+  @media (prefers-reduced-motion: no-preference) {
+    .header {
+      animation: header-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+    }
+  }
+
+  @keyframes header-in {
+    from {
+      translate: 0 -100%;
+    }
+  }
+
+  .left,
+  .menu {
+    display: flex;
+    align-items: center;
+  }
+
+  /* На мобільному логотип ліворуч, меню праворуч, решта — в меню */
+  .left {
+    order: 1;
+    gap: var(--space-20);
+  }
+
+  .left > .phone,
+  .locale,
+  .splitter,
+  .cta {
+    display: none;
+  }
+
+  .menu {
+    gap: var(--space-4);
+  }
+
+  .menu::after {
+    content: '';
+    width: var(--space-20);
+    height: var(--space-20);
+    background: currentColor;
+    mask: url('../assets/icons/chevron-bottom.svg') center / contain no-repeat;
+    transition: background-color 0.2s;
+  }
+
+  .menu:hover::after {
+    background: var(--color-primary);
+  }
+
+  .menu[aria-expanded='true']::after {
+    mask-image: url('../assets/icons/chevron-top.svg');
+  }
+
+  .menu[aria-expanded='true'] .when-closed,
+  .menu[aria-expanded='false'] .when-open {
+    display: none;
+  }
+
+  /* Під лінією navbar і до низу екрана */
+  .panel {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-40);
+    width: 100%;
+    height: calc(100dvh - var(--header-height));
+    padding: var(--space-40) var(--page-padding);
+    overflow-y: auto;
+    visibility: hidden;
+    background: var(--color-bg);
+    /* Розгортається згори донизу */
+    clip-path: inset(0 0 100%);
+    transition:
+      clip-path 0.5s ease-out,
+      visibility 0.5s;
+  }
+
+  .menu[aria-expanded='true'] + .panel {
+    visibility: visible;
+    clip-path: inset(0);
+  }
+
+  /* Телефон і соцмережі піднімаються після пунктів меню */
+  .panel-item {
+    display: block;
+    opacity: 0;
+    translate: 0 var(--space-30);
+    transition:
+      opacity 0s 0.5s,
+      translate 0s 0.5s;
+  }
+
+  .menu[aria-expanded='true'] + .panel .panel-item {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.6s ease-out,
+      translate 0.6s ease-out;
+    transition-delay: calc(0.5s + var(--i) * 0.1s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .panel-item,
+    .menu[aria-expanded='true'] + .panel .panel-item {
+      transition: none;
+    }
+  }
+
+  .menu-list,
+  .panel-contacts {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu-list {
+    gap: var(--space-40);
+    list-style: none;
+  }
+
+  .menu-link {
+    display: block;
+  }
+
+  .panel-contacts {
+    align-items: flex-start;
+    gap: var(--space-20);
+  }
+
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-10);
+    list-style: none;
+  }
+
+  .social li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-10);
+  }
+
+  .social li:not(:last-child)::after {
+    content: '';
+    width: var(--space-4);
+    height: var(--space-4);
+    background: var(--color-primary);
+  }
+
+  /* Логотип — маска, щоб при hover перефарбувати лише знак. Він квадратний, тож його ширина = висоті */
+  .logo {
+    --logo-height: var(--space-30);
+    justify-self: start;
+    height: var(--logo-height);
+    background: linear-gradient(var(--color-500) 0 0) var(--logo-height) 0 no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+
+  .logo::before {
+    content: '';
+    display: block;
+    width: var(--logo-height);
+    height: 100%;
+    background: var(--color-500);
+    transition: background-color 0.2s;
+  }
+
+  .logo:hover::before {
+    background: var(--color-primary);
+  }
+
+  .splitter {
+    width: 1px;
+    height: var(--space-40);
+    background: var(--color-300);
+  }
+
+  .locale,
+  .phone,
+  .menu-link,
+  .social a {
+    transition: color 0.2s;
+  }
+
+  .locale:hover,
+  .phone:hover,
+  .menu-link:hover,
+  .social a:hover {
+    color: var(--color-primary);
+  }
+
+  /* Поки меню відкрите, сторінка не прокручується */
+  :global(html:has(.menu[aria-expanded='true'])) {
+    overflow: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    .header {
+      grid-template-columns: 1fr auto 1fr;
+      padding-block: var(--space-40);
+    }
+
+    .left {
+      order: 0;
+    }
+
+    .left > .phone,
+    .locale,
+    .splitter {
+      display: block;
+    }
+
+    .cta {
+      display: flex;
+      justify-self: end;
+    }
+
+    .logo {
+      --logo-height: var(--space-40);
+    }
+
+    .panel {
+      width: auto;
+    }
+
+    .menu-link {
+      white-space: nowrap;
+    }
+
+    .social,
+    .social li {
+      gap: var(--space-20);
+    }
+  }
+</style>

@@ -1,0 +1,299 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import SectionHeadline from './ui/SectionHeadline.astro';
+
+type Props = CollectionEntry<'home'>['data']['advantages'];
+
+const { label, title, text, items } = Astro.props;
+---
+
+<section class="advantages" id="advantages">
+  <SectionHeadline label={label} title={title}>
+    <p class="text body">{text}</p>
+  </SectionHeadline>
+  <div class="scroll" style={`--count: ${items.length}`}>
+    <ul class="list" data-scene>
+      {
+        items.map((item) =>
+          item.type === 'photo' ? (
+            <li class="cell photo-cell">
+              <Image
+                class="photo"
+                src={item.image.src}
+                alt={item.image.alt}
+                widths={[460, 918]}
+                sizes="25vw"
+              />
+            </li>
+          ) : (
+            <li class="cell card" style={`--order: ${item.mobileOrder}`}>
+              <div class="top">
+                <h3 class="h3">{item.title}</h3>
+                <img
+                  class="illustration"
+                  src={item.image.src.src}
+                  width={item.image.src.width}
+                  height={item.image.src.height}
+                  alt={item.image.alt}
+                  loading="lazy"
+                />
+              </div>
+              <p class="description body">{item.text}</p>
+            </li>
+          ),
+        )
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { hide, revealImage, revealLetters, revealText } from '../scripts/effects';
+
+  gsap.registerPlugin(DrawSVGPlugin, ScrollTrigger);
+
+  const list = document.querySelector<HTMLElement>('.advantages .list')!;
+  const track = document.querySelector<HTMLElement>('.advantages .scroll')!;
+  const drawings = new Map<Element, Promise<Element>>();
+
+  /** Замінює <img> на вбудований SVG, щоб анімувати його лінії. Якщо не вдалося, лишається <img> */
+  const inline = async (image: HTMLImageElement): Promise<Element> => {
+    try {
+      const response = await fetch(image.src);
+      const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement;
+      if (!response.ok || svg.nodeName !== 'svg') return image;
+
+      svg.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+      for (const { name, value } of image.attributes) {
+        if (name === 'class' || name === 'style' || name.startsWith('data-astro')) svg.setAttribute(name, value);
+      }
+      if (image.alt) {
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', image.alt);
+      } else {
+        svg.setAttribute('aria-hidden', 'true');
+      }
+      image.replaceWith(svg);
+      return svg;
+    } catch {
+      return image;
+    }
+  };
+
+  const draw = (illustration: Element) => {
+    gsap.set(illustration, { clearProps: 'opacity' });
+    const lines = illustration.querySelectorAll('[stroke]');
+    const details = illustration.querySelectorAll('path[fill]');
+    if (lines.length) {
+      gsap.fromTo(lines, { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.4, stagger: 0.06, ease: 'power2.inOut' });
+    }
+    // Дрібні деталі намальовані заливкою, їх видно вже після ліній
+    if (details.length) gsap.from(details, { opacity: 0, duration: 0.6, delay: 1.2, stagger: 0.1 });
+  };
+
+  /** Вміст картки */
+  const fillIn = (cell: Element) => {
+    const photo = cell.querySelector<HTMLElement>('.photo');
+    if (photo) {
+      revealImage(photo);
+      return;
+    }
+    revealLetters(cell.querySelector<HTMLElement>('.h3')!);
+    revealText(cell.querySelector<HTMLElement>('.description')!);
+    drawings.get(cell)?.then(draw);
+  };
+
+  const shown = new Set<Element>();
+  const show = (cell: Element) => {
+    if (shown.has(cell)) return;
+    shown.add(cell);
+    gsap.to(cell, { opacity: 1, duration: 0.6, ease: 'power2.out', clearProps: 'opacity' });
+    fillIn(cell);
+  };
+
+  const setup = () => {
+    const cells = [...list.querySelectorAll<HTMLElement>('.cell')].filter(
+      (cell) => cell.offsetHeight > 0 && !shown.has(cell),
+    );
+    cells.forEach((cell) => {
+      const image = cell.querySelector<HTMLImageElement>('img.illustration');
+      if (image) drawings.set(cell, inline(image));
+    });
+    hide([...cells, ...cells.flatMap((cell) => [...cell.querySelectorAll('.h3, .description, .illustration, .photo')])]);
+    return cells;
+  };
+
+  const media = gsap.matchMedia();
+
+  // Десктоп: сітка тримається на екрані (position: sticky), а скрол відкриває картки одну за одною
+  media.add('(min-width: 1280px) and (prefers-reduced-motion: no-preference)', () => {
+    const cells = setup();
+    const update = ({ progress }: ScrollTrigger) =>
+      cells.filter((_, index) => progress * cells.length > index).forEach(show);
+
+    ScrollTrigger.create({
+      trigger: track,
+      start: 'top 75%',
+      // Остання картка відкрита до того, як сітка поїде далі
+      end: () => `bottom ${Math.max(parseFloat(getComputedStyle(list).top) + list.offsetHeight, window.innerHeight)}px`,
+      invalidateOnRefresh: true,
+      onUpdate: update,
+      onRefresh: update,
+    });
+  });
+
+  // Планшет: рядами, права картка трохи пізніше за ліву
+  media.add('(min-width: 768px) and (max-width: 1279px) and (prefers-reduced-motion: no-preference)', () => {
+    setup().forEach((cell) => {
+      const start = cell.offsetLeft > list.offsetLeft + cell.offsetWidth / 2 ? 'top 65%' : 'top 85%';
+      ScrollTrigger.create({ trigger: cell, start, once: true, onEnter: () => show(cell) });
+    });
+  });
+
+  // Мобільний: картки в каруселі з'являються, коли до них догортали
+  media.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+    const observer = new IntersectionObserver(
+      (entries) => entries.filter((entry) => entry.isIntersecting).forEach((entry) => show(entry.target)),
+      { threshold: 0.3 },
+    );
+    setup().forEach((cell) => observer.observe(cell));
+    return () => observer.disconnect();
+  });
+</script>
+
+<style>
+  .advantages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-40);
+  }
+
+  .text {
+    color: var(--color-400);
+  }
+
+  .list {
+    /* Карусель на всю ширину екрана, гортається свайпом */
+    display: flex;
+    gap: 1px;
+    margin-inline: calc(var(--page-padding) * -1);
+    padding: 1px var(--page-padding);
+    overflow-x: auto;
+    scroll-padding-inline: var(--page-padding);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    list-style: none;
+  }
+
+  .cell {
+    flex: 0 0 min(100%, calc(var(--space-100) * 3.5));
+    aspect-ratio: 1;
+    background: var(--color-bg);
+    /* Проміжок 1px між картками перекривається тінню, тож лінія одна */
+    box-shadow: 0 0 0 1px var(--color-300);
+    scroll-snap-align: start;
+  }
+
+  .photo-cell {
+    display: none;
+  }
+
+  .photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card {
+    order: var(--order);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-20);
+    padding: var(--space-20);
+  }
+
+  .top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .illustration {
+    align-self: flex-start;
+    width: auto;
+    height: calc(var(--space-20) * 6);
+  }
+
+  .description {
+    max-width: calc(var(--space-100) * 3.64);
+    color: var(--color-400);
+  }
+
+  /* Планшет: картки з текстом по 2 в ряд, без фото */
+  @media (min-width: 768px) {
+    .list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-inline: 0;
+      padding: 1px;
+      overflow: visible;
+    }
+
+    .cell {
+      place-self: stretch;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .advantages {
+      gap: var(--space-100);
+    }
+
+    .text {
+      flex-shrink: 0;
+      width: calc(var(--space-100) * 3.4);
+    }
+
+    .list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .photo-cell {
+      display: block;
+    }
+
+    .card {
+      order: 0;
+    }
+
+    .top {
+      gap: var(--space-20);
+    }
+
+    .illustration {
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  /* Сітка стоїть під navbar, доки не відкриті всі картки: 15vh скролу на кожну */
+  @media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .list {
+      --list-height: calc((100vw - 2 * var(--page-padding)) / 2);
+
+      position: sticky;
+      top: max(var(--header-height), (100vh + var(--header-height) - var(--list-height)) / 2);
+    }
+
+    :global(.js) .scroll::after {
+      content: '';
+      display: block;
+      height: calc(15vh * var(--count));
+    }
+  }
+</style>

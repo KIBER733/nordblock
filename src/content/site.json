@@ -1,0 +1,10 @@
+{
+  "lang": "uk",
+  "title": "NORDBLOCK",
+  "description": "Модульні будинки «під ключ»",
+  "favicon": "../assets/icons/favicon.svg",
+  "ogImage": {
+    "src": "../assets/home/og-image.jpg",
+    "alt": "Модульний будинок NORDBLOCK у сосновому лісі"
+  }
+}

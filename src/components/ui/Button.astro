@@ -1,0 +1,164 @@
+---
+interface Props {
+  label: string;
+  href?: string;
+  variant?: 'primary' | 'ghost' | 'light' | 'dark';
+  full?: boolean;
+  disabled?: boolean;
+  /** Відкриває поп-ап форми; без JS працює href */
+  popup?: boolean;
+  /** Пункт, який буде вибрано у списку поп-апу */
+  interest?: string;
+}
+
+const { label, href, variant = 'primary', full = false, disabled = false, popup = false, interest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  class:list={['button', 'button-text', variant, { full }]}
+  href={href}
+  type={href ? undefined : 'submit'}
+  disabled={disabled || undefined}
+  data-popup={popup || undefined}
+  data-interest={interest}
+  aria-haspopup={popup ? 'dialog' : undefined}
+>
+  <span class="fill" aria-hidden="true"></span>
+  {label}
+</Tag>
+
+<style>
+  .button {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-20);
+    text-align: center;
+    white-space: nowrap;
+    isolation: isolate;
+    transition: 0.35s;
+    transition-property: color, filter, transform;
+  }
+
+  .button:not(:disabled):hover {
+    color: var(--hover-color);
+  }
+
+  .button:not(:disabled):active {
+    filter: brightness(0.7);
+    transform: scale(0.98);
+  }
+
+  /*!
+   * From Uiverse.io by nikk7007 - https://uiverse.io/nikk7007/nasty-wasp-56
+   * MIT License, Copyright (c) nikk7007 (Nikolas)
+   */
+  /* Два скошені прямокутники сходяться з кутів і заливають кнопку */
+  .fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .fill::before,
+  .fill::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: var(--hover-bg);
+    transition: transform 0.35s ease-out;
+  }
+
+  .fill::before {
+    top: -50%;
+    left: -25%;
+    transform: skew(90deg) rotate(180deg) translate(-50%, -50%);
+  }
+
+  .fill::after {
+    top: 50%;
+    left: 25%;
+    transform: skew(90deg) translate(-50%, -50%);
+  }
+
+  .button:hover .fill::before {
+    transform: skew(45deg) rotate(180deg) translate(-50%, -50%);
+  }
+
+  .button:hover .fill::after {
+    transform: skew(45deg) translate(-50%, -50%);
+  }
+
+  .button:disabled .fill {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button,
+    .fill::before,
+    .fill::after {
+      transition: none;
+    }
+  }
+
+  .button::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--space-20);
+    height: var(--space-20);
+    background: currentColor;
+    mask: url('../../assets/icons/chevron-bottom.svg') center / contain no-repeat;
+  }
+
+  .full {
+    width: 100%;
+  }
+
+  .primary {
+    --hover-bg: var(--color-primary);
+    --hover-color: var(--color-100);
+
+    min-width: var(--space-200);
+    padding: var(--space-30);
+    background: var(--color-brand);
+    color: var(--color-500);
+  }
+
+  .ghost {
+    --hover-bg: var(--color-500);
+    --hover-color: var(--color-100);
+
+    padding: var(--space-30);
+    box-shadow: inset 0 0 0 1px var(--color-500);
+    color: var(--color-500);
+  }
+
+  .light,
+  .dark {
+    --hover-bg: var(--color-brand);
+    --hover-color: var(--color-500);
+  }
+
+  .light {
+    background: var(--color-100);
+    color: var(--color-500);
+  }
+
+  .dark {
+    background: var(--color-500);
+    color: var(--color-100);
+  }
+
+  .button:disabled {
+    background: var(--color-300);
+    color: var(--color-400);
+    cursor: default;
+  }
+</style>
