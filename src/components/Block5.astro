@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import chevronBottom from '../assets/icons/chevron-bottom.svg';
-import chevronTop from '../assets/icons/chevron-top.svg';
 import Button from './ui/Button.astro';
 import SectionHeadline from './ui/SectionHeadline.astro';
 
@@ -25,11 +24,14 @@ const { label, title, text, cta, items } = Astro.props;
             <span class="number">{String(index + 1).padStart(2, '0')}</span>
             <span>{item.question}</span>
             <span class="icon">
-              <img class="closed" src={chevronBottom.src} width="20" height="20" alt="" />
-              <img class="opened" src={chevronTop.src} width="20" height="20" alt="" />
+              <img class="chevron" src={chevronBottom.src} width="20" height="20" alt="" />
             </span>
           </summary>
-          {item.answer && <p class="answer body">{item.answer}</p>}
+          {item.answer && (
+            <div class="panel">
+              <p class="answer body">{item.answer}</p>
+            </div>
+          )}
         </details>
       ))
     }
@@ -106,9 +108,40 @@ const { label, title, text, cta, items } = Astro.props;
     background: var(--color-brand);
   }
 
-  .item[open] .closed,
-  .item:not([open]) .opened {
-    display: none;
+  .item[open] .chevron {
+    transform: rotate(-90deg);
+  }
+
+  /* Відповідь розгортається по висоті. Старі браузери відкривають її одразу */
+  .item::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+
+  .item[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  .panel {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .item,
+    .icon {
+      transition: background-color 0.2s;
+    }
+
+    .chevron {
+      transition: transform 0.2s;
+    }
+
+    .item::details-content {
+      transition:
+        grid-template-rows 0.2s,
+        content-visibility 0.2s allow-discrete;
+    }
   }
 
   .answer {

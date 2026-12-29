@@ -160,7 +160,14 @@ const listId = `${id}-list`;
     mask: url('../../assets/icons/chevron-bottom.svg') center / contain no-repeat;
   }
 
+  .native:focus,
+  .toggle:focus {
+    outline: none;
+  }
+
+  .native:focus,
   .toggle:hover,
+  .toggle:focus-visible,
   .toggle[aria-expanded='true'],
   .filled {
     box-shadow: inset 0 -1px 0 var(--color-brand);

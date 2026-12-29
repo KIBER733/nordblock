@@ -121,6 +121,24 @@ const { id, title, name, phone, interest, interests, submit, consent, policy, su
     /* 16px: з меншим шрифтом iOS збільшує сторінку при фокусі */
     font-size: var(--button-small-size);
     line-height: var(--button-small-line);
+    caret-color: var(--color-brand);
+    transition: box-shadow 0.2s;
+  }
+
+  .field:hover,
+  .field:focus,
+  .field:not(:placeholder-shown) {
+    outline: none;
+    box-shadow: inset 0 -1px 0 var(--color-brand);
+  }
+
+  /* Автозаповнення: перекриваємо світлий фон браузера кольором форми */
+  .field:autofill {
+    box-shadow:
+      inset 0 -1px 0 var(--color-brand),
+      inset 0 0 0 var(--space-100) var(--color-500);
+    transition: none;
+    -webkit-text-fill-color: var(--color-100);
   }
 
   .field::placeholder {
@@ -145,6 +163,11 @@ const { id, title, name, phone, interest, interests, submit, consent, policy, su
   .checkbox:hover,
   .checkbox:checked {
     border-color: var(--color-brand);
+  }
+
+  .checkbox:focus-visible {
+    outline: 1px solid var(--color-brand);
+    outline-offset: calc(var(--space-4) / 2);
   }
 
   .checkbox:checked {
