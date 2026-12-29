@@ -56,7 +56,10 @@ const Tag = href ? 'a' : 'button';
    * From Uiverse.io by nikk7007 - https://uiverse.io/nikk7007/nasty-wasp-56
    * MIT License, Copyright (c) nikk7007 (Nikolas)
    */
-  /* Два скошені прямокутники сходяться з кутів і заливають кнопку */
+  /*
+   * Дві діагональні половини сходяться з кутів і заливають кнопку. У спокої їхня площа нульова,
+   * тож після відведення курсора нічого не лишається. На 10% заходять одна на одну, щоб не було шва
+   */
   .fill {
     position: absolute;
     inset: 0;
@@ -68,30 +71,25 @@ const Tag = href ? 'a' : 'button';
   .fill::after {
     content: '';
     position: absolute;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: var(--hover-bg);
-    transition: transform 0.35s ease-out;
+    transition: clip-path 0.35s ease-out;
   }
 
   .fill::before {
-    top: -50%;
-    left: -25%;
-    transform: skew(90deg) rotate(180deg) translate(-50%, -50%);
+    clip-path: polygon(-10% 0, 100% 0, 100% 0);
   }
 
   .fill::after {
-    top: 50%;
-    left: 25%;
-    transform: skew(90deg) translate(-50%, -50%);
+    clip-path: polygon(0 100%, 110% 100%, 0 100%);
   }
 
   .button:hover .fill::before {
-    transform: skew(45deg) rotate(180deg) translate(-50%, -50%);
+    clip-path: polygon(-10% 0, 100% 0, 100% 110%);
   }
 
   .button:hover .fill::after {
-    transform: skew(45deg) translate(-50%, -50%);
+    clip-path: polygon(0 -10%, 110% 100%, 0 100%);
   }
 
   .button:disabled .fill {
