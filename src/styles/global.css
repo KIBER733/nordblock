@@ -14,8 +14,6 @@ html {
 }
 
 body {
-  -webkit-user-select: none;
-  user-select: none;
   background: var(--color-bg);
   color: var(--color-500);
   font-family: var(--font-body);
@@ -33,14 +31,6 @@ svg {
 /* Доки фото вантажиться, браузер не пише поверх нього alt. Для скринрідерів він лишається */
 img {
   color: transparent;
-}
-
-a,
-button,
-input,
-select {
-  -webkit-user-select: text;
-  user-select: text;
 }
 
 a {
