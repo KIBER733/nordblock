@@ -1,0 +1,548 @@
+{
+  "header": {
+    "menuLabel": "Menu",
+    "menuCloseLabel": "Close",
+    "logo": {
+      "src": "../assets/icons/logo.svg",
+      "alt": "NORDBLOCK"
+    },
+    "phone": {
+      "label": "+38 (067) 412-35-90",
+      "href": "tel:+380674123590"
+    },
+    "cta": {
+      "label": "Get a consultation",
+      "href": "/en/#contact"
+    },
+    "locale": {
+      "label": "EN",
+      "ariaLabel": "Switch to Ukrainian"
+    }
+  },
+  "hero": {
+    "label": "Turnkey modular homes",
+    "title": "Your home awaits\nat the factory",
+    "text": "We build ready-to-live-in modular homes with finishes, appliances and furniture in 8–10 weeks. We install them on your plot in 1 day, with no building site, noise or mess.",
+    "primaryCta": {
+      "label": "Find your home",
+      "href": "#contact"
+    },
+    "secondaryCta": {
+      "label": "View models",
+      "href": "#catalog"
+    },
+    "image": {
+      "src": "../assets/home/hero.png",
+      "alt": "Modular home with a terrace in a pine forest at dusk"
+    },
+    "figures": [
+      {
+        "value": "12 years",
+        "label": "building energy-efficient homes"
+      },
+      {
+        "value": "400+",
+        "label": "homes already standing across Ukraine"
+      },
+      {
+        "value": "1 day",
+        "label": "to install on your plot"
+      }
+    ],
+    "testimonial": {
+      "rating": 5,
+      "ratingLabel": "Rated 5 out of 5",
+      "items": [
+        {
+          "text": "“In the morning there was only a foundation on the plot. By evening we were drinking tea in our own living room.”",
+          "author": "Olena and Andrii Propokopenko",
+          "model": "NORD Family"
+        },
+        {
+          "text": "“We arrive every Friday and the house is already warm. We’ve never had a better place for weekends.”",
+          "author": "Maryna Tkachenko",
+          "model": "NORD Mini"
+        },
+        {
+          "text": "“We wanted a small home for two with no renovation work. We got the keys and unpacked the same day.”",
+          "author": "Iryna and Maksym Bondarenko",
+          "model": "NORD Duo"
+        },
+        {
+          "text": "“The kids finally have their own rooms, and in winter the house stays warm even in the hardest frosts.”",
+          "author": "The Savchenko family",
+          "model": "NORD Forest"
+        },
+        {
+          "text": "“We moved out of the city for good. Every morning we have coffee with a lake view through the panoramic windows.”",
+          "author": "Serhii Kravchuk",
+          "model": "NORD Lake"
+        },
+        {
+          "text": "“Our big family all fits in, with a study to spare. The price in the contract never changed.”",
+          "author": "Nataliia and Oleh Melnyk",
+          "model": "NORD Grand"
+        }
+      ]
+    }
+  },
+  "advantages": {
+    "label": "Advantages",
+    "title": "Why a modular home\nis a smart choice",
+    "text": "Everything that drags on for years in conventional construction, we do at the factory: faster, more precisely and at a fixed price.",
+    "items": [
+      {
+        "type": "card",
+        "mobileOrder": 1,
+        "title": "Ready in 2 months,\nnot 2 years",
+        "text": "Your home is assembled in the workshop while you prepare the plot and foundation. Weather, season and disappearing crews no longer affect the schedule. On-site installation takes 1 day.",
+        "image": {
+          "src": "../assets/home/illustration-deadline.svg",
+          "alt": ""
+        }
+      },
+      {
+        "type": "card",
+        "mobileOrder": 2,
+        "title": "Fixed price\nin the contract",
+        "text": "The price is set upfront and doesn’t change along the way. No “unforeseen extras”: you know exactly what your home costs, including finishes, plumbing and appliances.",
+        "image": {
+          "src": "../assets/home/illustration-price.svg",
+          "alt": ""
+        }
+      },
+      {
+        "type": "photo",
+        "image": {
+          "src": "../assets/home/advantage-forest.png",
+          "alt": "Modular home by a pine forest"
+        }
+      },
+      {
+        "type": "card",
+        "mobileOrder": 3,
+        "title": "Warm in winter,\ncool in summer",
+        "text": "SIP walls and an insulated facade hold heat twice as well as brick. You spend up to 50% less on heating, and with a heat pump and solar panels your home can be almost self-sufficient.",
+        "image": {
+          "src": "../assets/home/illustration-condition.svg",
+          "alt": ""
+        }
+      },
+      {
+        "type": "card",
+        "mobileOrder": 4,
+        "title": "Factory\nquality",
+        "text": "Every module is inspected at the factory: geometry, electrics, plumbing, airtightness. Loading and transport put the structure to the test, so your home arrives on the plot already proven.",
+        "image": {
+          "src": "../assets/home/illustration-quality.svg",
+          "alt": ""
+        }
+      },
+      {
+        "type": "photo",
+        "image": {
+          "src": "../assets/home/advantage-lake.png",
+          "alt": "Modular home with a gable roof by a lake"
+        }
+      },
+      {
+        "type": "card",
+        "mobileOrder": 5,
+        "title": "Grows with\nyour family",
+        "text": "The home is made of standard modules. A new baby, or want a study? We’ll add another module without rebuilding. And if you move, the house can move to a new plot too.",
+        "image": {
+          "src": "../assets/home/illustration-modular.svg",
+          "alt": ""
+        }
+      },
+      {
+        "type": "card",
+        "mobileOrder": 6,
+        "title": "Natural\nmaterials",
+        "text": "Timber frame, eco-certified panels, wood-clad facade. The air inside is fresh, with no chemical smell, and the house lasts over 50 years.",
+        "image": {
+          "src": "../assets/home/illustration-natural.svg",
+          "alt": ""
+        }
+      }
+    ]
+  },
+  "catalog": {
+    "label": "Model catalog",
+    "title": "Choose your home",
+    "text": "6 ready-made models for different lifestyles. Each can be adapted to your needs: change the layout or finishes, or add a terrace.",
+    "banner": {
+      "title": "Didn’t find your model?",
+      "text": "We’ll design a home for your plot using standard modules",
+      "offer": {
+        "before": "Special price when you order ",
+        "accent": "3 or more homes",
+        "after": ", for cottage communities and holiday resorts"
+      },
+      "cta": {
+        "label": "Discuss your project",
+        "href": "#contact"
+      }
+    },
+    "ticker": "nordblock",
+    "progressLabel": "Model",
+    "models": [
+      {
+        "name": "NORD Mini",
+        "area": "24 m²",
+        "layout": "Studio + bathroom",
+        "details": [
+          {
+            "label": "Best for:",
+            "value": "guest house, country retreat, rental"
+          },
+          {
+            "label": "Included:",
+            "value": "kitchen with appliances, shower room, water heater, air conditioning, panoramic window"
+          }
+        ],
+        "price": "From $18,500",
+        "cta": {
+          "label": "Learn more",
+          "href": "#contact"
+        },
+        "image": {
+          "src": "../assets/home/model-mini.png",
+          "alt": "NORD Mini modular home"
+        }
+      },
+      {
+        "name": "NORD Duo",
+        "area": "36 m²",
+        "layout": "1 bedroom, kitchen-living room, bathroom",
+        "details": [
+          {
+            "label": "Best for:",
+            "value": "couples or a weekend home"
+          },
+          {
+            "label": "Included:",
+            "value": "kitchen with appliances, bathroom with shower, air conditioning, 8 m² terrace"
+          }
+        ],
+        "price": "From $27,000",
+        "cta": {
+          "label": "Learn more",
+          "href": "#contact"
+        },
+        "wide": true,
+        "image": {
+          "src": "../assets/home/model-duo.png",
+          "alt": "NORD Duo modular home"
+        }
+      },
+      {
+        "name": "NORD Family",
+        "area": "54 m²",
+        "layout": "2 bedrooms, kitchen-living room, bathroom",
+        "details": [
+          {
+            "label": "Best for:",
+            "value": "young families, year-round living"
+          },
+          {
+            "label": "Included:",
+            "value": "kitchen with appliances, bathroom, underfloor heating, air conditioning, walk-in closet, 12 m² terrace"
+          }
+        ],
+        "price": "From $39,900",
+        "cta": {
+          "label": "Learn more",
+          "href": "#contact"
+        },
+        "wide": true,
+        "image": {
+          "src": "../assets/home/model-family.png",
+          "alt": "NORD Family modular home"
+        }
+      },
+      {
+        "name": "NORD Forest",
+        "area": "72 m²",
+        "layout": "3 bedrooms, kitchen-living room, 2 bathrooms",
+        "details": [
+          {
+            "label": "Best for:",
+            "value": "families with children"
+          },
+          {
+            "label": "Included:",
+            "value": "kitchen with appliances, 2 bathrooms, laundry room, underfloor heating, heat recovery ventilation, 16 m² terrace"
+          }
+        ],
+        "price": "From $52,000",
+        "cta": {
+          "label": "Learn more",
+          "href": "#contact"
+        },
+        "wide": true,
+        "image": {
+          "src": "../assets/home/model-forest.png",
+          "alt": "NORD Forest modular home"
+        }
+      },
+      {
+        "name": "NORD Lake",
+        "area": "90 m²",
+        "layout": "3 bedrooms, study, spacious double-height living room, 2 bathrooms",
+        "details": [
+          {
+            "label": "Best for:",
+            "value": "those leaving the city for good"
+          },
+          {
+            "label": "Included:",
+            "value": "island kitchen with appliances, 2 bathrooms, laundry room, heat recovery, heat pump, panoramic glazing, 20 m² terrace"
+          }
+        ],
+        "price": "From $66,500",
+        "cta": {
+          "label": "Learn more",
+          "href": "#contact"
+        },
+        "wide": true,
+        "image": {
+          "src": "../assets/home/model-lake.png",
+          "alt": "NORD Lake modular home"
+        }
+      },
+      {
+        "name": "NORD Grand",
+        "area": "120 m²",
+        "layout": "4 bedrooms, study, living room, 3 bathrooms, utility room",
+        "details": [
+          {
+            "label": "Best for:",
+            "value": "large families, a primary residence"
+          },
+          {
+            "label": "Included:",
+            "value": "full interior finish, kitchen with appliances, furniture, 3 bathrooms, heat recovery, heat pump, solar-ready wiring, 30 m² terrace"
+          }
+        ],
+        "price": "From $87,000",
+        "cta": {
+          "label": "Learn more",
+          "href": "#contact"
+        },
+        "wide": true,
+        "image": {
+          "src": "../assets/home/model-grand.png",
+          "alt": "NORD Grand modular home"
+        }
+      }
+    ]
+  },
+  "gallery": {
+    "label": "Completed projects",
+    "title": "People are already living in our homes",
+    "text": "Over 100 families have chosen NORDBLOCK. Here are a few of the homes we installed this year.",
+    "prevLabel": "Previous project",
+    "nextLabel": "Next project",
+    "items": [
+      {
+        "name": "NORD Forest",
+        "area": "72 m²",
+        "image": {
+          "src": "../assets/home/gallery-forest.png",
+          "alt": "Completed NORD Forest home"
+        }
+      },
+      {
+        "name": "NORD Lake",
+        "area": "90 m²",
+        "image": {
+          "src": "../assets/home/gallery-lake.png",
+          "alt": "Completed NORD Lake home"
+        }
+      },
+      {
+        "name": "NORD Family",
+        "area": "54 m²",
+        "image": {
+          "src": "../assets/home/hero.png",
+          "alt": "Completed NORD Family home"
+        }
+      }
+    ],
+    "cta": {
+      "label": "I want one like this",
+      "href": "#contact"
+    }
+  },
+  "faq": {
+    "label": "Questions and answers",
+    "title": "Answers to your\ncommon questions",
+    "text": "Didn’t find your answer? Call us and a manager will explain everything in 10 minutes.",
+    "cta": {
+      "label": "Call us",
+      "href": "tel:+380674123590"
+    },
+    "items": [
+      {
+        "question": "Can you live in a modular home all year round?",
+        "answer": "Yes. Our homes are designed for permanent living in the Ukrainian climate: insulated walls, floor and roof, energy-efficient windows, heating and ventilation. They stay warm even at -25 °C."
+      },
+      {
+        "question": "How long does the whole process take?",
+        "answer": "Design and contract take 1–2 weeks, factory production 8–10 weeks, delivery and installation 1–2 days. We prepare the foundation on your plot while your home is in production."
+      },
+      {
+        "question": "What’s included in the price?",
+        "answer": "A finished home with interior and exterior finishes, electrics, plumbing, bathrooms, a kitchen and appliances according to the model’s specification. The foundation, delivery and utility connections are calculated separately, and we give you those figures right after inspecting the plot."
+      },
+      {
+        "question": "What foundation do I need?",
+        "answer": "Most often, screw piles. They are installed in 1 day, suit any soil and don’t require heavy machinery. We build the foundation ourselves, so you don’t need to look for a separate crew."
+      },
+      {
+        "question": "How long does a home like this last?",
+        "answer": "Over 50 years with normal care. The frame and panels don’t rot and withstand moisture and rodents. We give a 10-year warranty on the structure and 2 years on the utility systems."
+      },
+      {
+        "question": "Can I change the layout or finishes?",
+        "answer": "Yes. You can choose the facade colors, flooring, tiles and kitchen, and combine modules into a different layout. Custom changes are agreed before production starts."
+      },
+      {
+        "question": "Do I need a building permit?",
+        "answer": "It depends on the size and purpose of the home. We advise on the documents and help with the paperwork so that the house can be registered as a dwelling."
+      },
+      {
+        "question": "Can you deliver to the mountains or a remote plot?",
+        "answer": "Yes, if a truck and a crane can reach the plot. Before you order, our engineer inspects the plot and access roads free of charge."
+      }
+    ]
+  },
+  "contact": {
+    "label": "Contact",
+    "title": "Get your home quote\nin 1 day",
+    "text": "Leave a request and a manager will call you back, match a model to your budget and plot, and send you an exact quote.",
+    "tour": {
+      "title": "Come and tour our factory",
+      "text": "We’ll show you how a home is made and let you sit in a finished model.",
+      "cta": {
+        "label": "Book a tour",
+        "href": "#contact"
+      },
+      "interest": "Book a tour"
+    },
+    "phone": {
+      "label": "+38 (067) 412-35-90",
+      "href": "tel:+380674123590"
+    },
+    "email": {
+      "label": "hello@nordblock.com.ua",
+      "href": "mailto:hello@nordblock.com.ua"
+    },
+    "form": {
+      "title": "Fill in the form",
+      "name": "Name",
+      "phone": "Phone",
+      "interest": "I’m interested in",
+      "interests": [
+        "NORD Mini",
+        "NORD Duo",
+        "NORD Family",
+        "NORD Forest",
+        "NORD Lake",
+        "NORD Grand",
+        "Not sure yet",
+        "Book a tour"
+      ],
+      "submit": "Get a quote",
+      "consent": "I agree to the",
+      "policy": {
+        "label": "privacy policy",
+        "href": "/en/privacy"
+      },
+      "closeLabel": "Close the form",
+      "success": {
+        "title": "Thank you for your order!",
+        "text": "We’ll contact you within 15 minutes."
+      }
+    },
+    "image": {
+      "src": "../assets/home/workshop.jpg",
+      "alt": "Modular home in the NORDBLOCK production workshop"
+    }
+  },
+  "footer": {
+    "logo": {
+      "src": "../assets/icons/logo-light.svg",
+      "alt": "NORDBLOCK"
+    },
+    "tagline": "turnkey modular homes",
+    "menu": [
+      {
+        "label": "Advantages",
+        "href": "/en/#advantages"
+      },
+      {
+        "label": "Models",
+        "href": "/en/#catalog"
+      },
+      {
+        "label": "Our homes",
+        "href": "/en/#gallery"
+      },
+      {
+        "label": "FAQ",
+        "href": "/en/#faq"
+      },
+      {
+        "label": "Contact",
+        "href": "/en/#contact"
+      }
+    ],
+    "social": [
+      {
+        "label": "Instagram",
+        "href": "https://www.instagram.com/"
+      },
+      {
+        "label": "Facebook",
+        "href": "https://www.facebook.com/"
+      },
+      {
+        "label": "Youtube",
+        "href": "https://www.youtube.com/"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://telegram.org/"
+      }
+    ],
+    "info": [
+      {
+        "label": "Office and showroom",
+        "text": "82 Kyrylivska st, Kyiv",
+        "href": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B8%D1%97%D0%B2%2C%20%D0%B2%D1%83%D0%BB.%20%D0%9A%D0%B8%D1%80%D0%B8%D0%BB%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B0%2C%2082"
+      },
+      {
+        "label": "Working hours",
+        "text": "Mon–Fri: 9:00–19:00\nSat: 10:00–16:00"
+      },
+      {
+        "label": "Factory",
+        "text": "14 Promyslova st, Bila Tserkva. Come and see the homes in our workshop"
+      }
+    ],
+    "policies": [
+      {
+        "label": "Privacy policy",
+        "href": "/en/privacy"
+      },
+      {
+        "label": "Offer agreement",
+        "href": "/en/offer"
+      }
+    ],
+    "copyright": "© 2026 NORDBLOCK. All rights reserved.",
+    "wordmark": "nordblock"
+  }
+}

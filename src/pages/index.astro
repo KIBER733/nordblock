@@ -1,5 +1,4 @@
 ---
-import { getEntry } from 'astro:content';
 import Block1 from '../components/Block1.astro';
 import Block2 from '../components/Block2.astro';
 import Block3 from '../components/Block3.astro';
@@ -10,15 +9,14 @@ import Footer from '../components/Footer.astro';
 import FormPopup from '../components/FormPopup.astro';
 import Header from '../components/Header.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getContent, getLocale } from '../scripts/locale';
 
-const site = await getEntry('site', 'site');
-const home = await getEntry('home', 'home');
-if (!site || !home) throw new Error('Не знайдено src/content/site.json або home.json');
-
-const { header, hero, advantages, catalog, gallery, faq, contact, footer } = home.data;
+// Англійська версія (en/index.astro) — ця ж сторінка, мова визначається з адреси
+const { site, home } = await getContent(getLocale(Astro.url.pathname).lang);
+const { header, hero, advantages, catalog, gallery, faq, contact, footer } = home;
 ---
 
-<BaseLayout {...site.data}>
+<BaseLayout {...site}>
   <Header {...header} menu={footer.menu} social={footer.social} />
   <main>
     <Block1 {...hero} />

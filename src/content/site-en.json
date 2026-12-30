@@ -1,0 +1,10 @@
+{
+  "lang": "en",
+  "title": "NORDBLOCK",
+  "description": "Turnkey modular homes",
+  "favicon": "../assets/icons/favicon.svg",
+  "ogImage": {
+    "src": "../assets/home/og-image.jpg",
+    "alt": "NORDBLOCK modular home in a pine forest"
+  }
+}

@@ -64,6 +64,8 @@ const { label, title, text, cta, items } = Astro.props;
   .aside-cta {
     display: grid;
     flex-shrink: 0;
+    /* 190px — ширина кнопки «Зателефонувати». З коротшим написом колонка не звужується */
+    min-width: calc(var(--space-200) - var(--space-10));
   }
 
   .list {

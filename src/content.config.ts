@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 import { withBase } from './scripts/with-base';
 
 const site = defineCollection({
-  loader: glob({ pattern: 'site.json', base: './src/content' }),
+  loader: glob({ pattern: 'site*.json', base: './src/content' }),
   schema: ({ image }) =>
     z.object({
       lang: z.string(),
@@ -117,12 +117,12 @@ const homeSchema = ({ image }: SchemaContext) => {
 };
 
 const home = defineCollection({
-  loader: glob({ pattern: 'home.json', base: './src/content' }),
+  loader: glob({ pattern: 'home*.json', base: './src/content' }),
   schema: homeSchema,
 });
 
 const legal = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/legal' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/legal' }),
   // lang — мова тексту сторінки, якщо вона відрізняється від мови сайту
   schema: z.object({ title: z.string(), description: z.string(), lang: z.string().optional() }),
 });

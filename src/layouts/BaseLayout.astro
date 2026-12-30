@@ -5,9 +5,11 @@ import '@fontsource/ibm-plex-sans/latin-500.css';
 import '../styles/variables.css';
 import '../styles/global.css';
 import type { CollectionEntry } from 'astro:content';
+import { getLocale } from '../scripts/locale';
 
 type Props = CollectionEntry<'site'>['data'];
 
+const { paths } = getLocale(Astro.url.pathname);
 const { lang, title, description, favicon, ogImage } = Astro.props;
 // Соцмережам потрібні повні адреси. Домен береться з `site` в astro.config.mjs
 const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
@@ -20,6 +22,9 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="alternate" hreflang="uk" href={absolute(paths.uk)} />
+    <link rel="alternate" hreflang="en" href={absolute(paths.en)} />
+    <link rel="alternate" hreflang="x-default" href={absolute(paths.uk)} />
     <link rel="icon" type="image/svg+xml" href={favicon.src} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NORDBLOCK" />

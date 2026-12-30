@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { getLocale } from '../scripts/locale';
 import { withBase } from '../scripts/with-base';
 import Button from './ui/Button.astro';
 
@@ -7,6 +8,10 @@ type Home = CollectionEntry<'home'>['data'];
 type Props = Home['header'] & Pick<Home['footer'], 'menu' | 'social'>;
 
 const { menuLabel, menuCloseLabel, menu, social, locale, logo, phone, cta } = Astro.props;
+const { lang, paths } = getLocale(Astro.url.pathname);
+const otherLang = lang === 'uk' ? 'en' : 'uk';
+// Підпис — поточна мова, посилання веде на цю ж сторінку іншою
+const localeLink = { href: paths[otherLang], hreflang: otherLang, 'aria-label': `${locale.label}: ${locale.ariaLabel}` };
 ---
 
 <header class="header">
@@ -22,6 +27,7 @@ const { menuLabel, menuCloseLabel, menu, social, locale, logo, phone, cta } = As
         </ul>
       </nav>
       <div class="panel-contacts">
+        <a class="locale" {...localeLink}><span class="panel-item" style={`--i: ${menu.length}`}>{locale.label}</span></a>
         <a class="phone" href={phone.href}><span class="panel-item" style={`--i: ${menu.length}`}>{phone.label}</span></a>
         <ul class="social body panel-item" style={`--i: ${menu.length + 1}`}>
           {social.map((link) => <li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>)}
@@ -29,13 +35,13 @@ const { menuLabel, menuCloseLabel, menu, social, locale, logo, phone, cta } = As
       </div>
     </div>
     <span class="splitter"></span>
-    <button class="locale" type="button" aria-label={`${locale.ariaLabel}: ${locale.label}`}>{locale.label}</button>
+    <a class="locale" {...localeLink}>{locale.label}</a>
     <span class="splitter"></span>
     <a class="phone" href={phone.href}>{phone.label}</a>
   </div>
   <a
     class="logo"
-    href={withBase('/')}
+    href={withBase(lang === 'en' ? '/en/' : '/')}
     aria-label={logo.alt}
     style={`--logo: url("${logo.src.src}"); aspect-ratio: ${logo.src.width} / ${logo.src.height}`}></a>
   <div class="cta"><Button {...cta} variant="dark" popup /></div>
@@ -118,7 +124,7 @@ const { menuLabel, menuCloseLabel, menu, social, locale, logo, phone, cta } = As
   }
 
   .left > .phone,
-  .locale,
+  .left > .locale,
   .splitter,
   .cta {
     display: none;
@@ -302,9 +308,14 @@ const { menuLabel, menuCloseLabel, menu, social, locale, logo, phone, cta } = As
     }
 
     .left > .phone,
-    .locale,
+    .left > .locale,
     .splitter {
       display: block;
+    }
+
+    /* На десктопі мова вже є в navbar */
+    .panel .locale {
+      display: none;
     }
 
     .cta {

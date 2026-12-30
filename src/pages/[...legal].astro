@@ -1,10 +1,11 @@
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Footer from '../components/Footer.astro';
 import FormPopup from '../components/FormPopup.astro';
 import Header from '../components/Header.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getContent, getLocale } from '../scripts/locale';
 import { withBase } from '../scripts/with-base';
 
 export async function getStaticPaths() {
@@ -17,16 +18,13 @@ interface Props {
 }
 
 const { page } = Astro.props;
-const site = await getEntry('site', 'site');
-const home = await getEntry('home', 'home');
-if (!site || !home) throw new Error('Не знайдено src/content/site.json або home.json');
-
-const { header, contact, footer } = home.data;
+const { site, home } = await getContent(getLocale(Astro.url.pathname).lang);
+const { header, contact, footer } = home;
 // Внутрішнім посиланням у markdown теж потрібна базова адреса
 const html = page.rendered?.html.replaceAll('href="/', `href="${withBase('/')}`);
 ---
 
-<BaseLayout {...site.data} title={`${page.data.title} | ${site.data.title}`} description={page.data.description}>
+<BaseLayout {...site} title={`${page.data.title} | ${site.title}`} description={page.data.description}>
   <Header {...header} menu={footer.menu} social={footer.social} />
   <main>
     <h1 class="title h2">{page.data.title}</h1>
