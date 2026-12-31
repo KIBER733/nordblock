@@ -543,6 +543,10 @@
       }
     ],
     "copyright": "© 2026 NORDBLOCK. All rights reserved.",
+    "author": {
+      "label": "Developed by NXFFUX DESIGN",
+      "href": "https://nxffux.framer.website/"
+    },
     "wordmark": "nordblock"
   }
 }

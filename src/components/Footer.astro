@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 
 type Props = CollectionEntry<'home'>['data']['footer'];
 
-const { logo, tagline, menu, social, info, policies, copyright, wordmark } = Astro.props;
+const { logo, tagline, menu, social, info, policies, copyright, author, wordmark } = Astro.props;
 ---
 
 <footer class="footer body">
@@ -12,10 +12,12 @@ const { logo, tagline, menu, social, info, policies, copyright, wordmark } = Ast
       <img src={logo.src.src} width={logo.src.width} height={logo.src.height} alt={logo.alt} />
       <p class="tagline caption">{tagline}</p>
     </div>
-    <nav>
-      <ul class="links">{menu.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
-    </nav>
-    <ul class="links social">{social.map((link) => <li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>)}</ul>
+    <div class="menus">
+      <nav>
+        <ul class="links">{menu.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+      </nav>
+      <ul class="links">{social.map((link) => <li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>)}</ul>
+    </div>
     <hr class="divider" />
     {
       info.map((item) => (
@@ -31,6 +33,7 @@ const { logo, tagline, menu, social, info, policies, copyright, wordmark } = Ast
       <ul class="policies">{policies.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
       <p class="muted caption">{copyright}</p>
     </div>
+    <p class="author caption"><a href={author.href} target="_blank" rel="noopener">{author.label}</a></p>
   </div>
   <div class="wordmark" aria-hidden="true"><p data-reveal-letters>{wordmark}</p></div>
 </footer>
@@ -54,9 +57,15 @@ const { logo, tagline, menu, social, info, policies, copyright, wordmark } = Ast
   }
 
   .logo,
-  nav,
-  .social {
+  .menus,
+  .author {
     grid-column: 1 / -1;
+  }
+
+  .menus {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
   }
 
   .logo {
@@ -131,6 +140,27 @@ const { logo, tagline, menu, social, info, policies, copyright, wordmark } = Ast
     color: var(--color-brand);
   }
 
+  .author {
+    justify-self: center;
+    color: var(--color-brand);
+  }
+
+  /* Підкреслення виростає зліва направо й так само ховається назад */
+  .author a {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  }
+
+  .author a:hover,
+  .author a:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .author a {
+      transition: background-size 0.35s ease;
+    }
+  }
+
   .wordmark {
     container-type: inline-size;
     color: var(--color-brand);
@@ -161,19 +191,21 @@ const { logo, tagline, menu, social, info, policies, copyright, wordmark } = Ast
 
     /* Логотип ліворуч, праворуч меню, під ним соцмережі */
     .logo {
-      grid-row: 1 / 3;
       grid-column: 1;
       align-self: center;
       justify-self: start;
     }
 
-    nav,
-    .social {
+    .menus {
       grid-column: 2 / -1;
     }
 
     .links {
       justify-content: flex-end;
+    }
+
+    .author {
+      justify-self: end;
     }
 
     .extra {
@@ -194,18 +226,15 @@ const { logo, tagline, menu, social, info, policies, copyright, wordmark } = Ast
       gap: var(--space-40) var(--space-20);
     }
 
-    .logo,
-    nav {
-      grid-column: auto;
-    }
-
     .logo {
+      grid-column: 1;
       justify-self: start;
     }
 
-    nav,
-    .social {
+    .menus {
+      grid-column: 2 / 4;
       align-self: center;
+      gap: var(--space-10);
     }
 
     .links {
@@ -213,19 +242,26 @@ const { logo, tagline, menu, social, info, policies, copyright, wordmark } = Ast
       justify-content: flex-start;
     }
 
-    .links,
-    .links li {
-      gap: var(--space-20);
-    }
-
-    .social {
+    .author {
+      grid-row: 1;
       grid-column: 4;
+      align-self: center;
       justify-self: end;
     }
 
     .extra {
       align-items: flex-end;
       text-align: right;
+    }
+  }
+
+  /* Меню й соцмережі в один ряд. На ноутбуках вони ширші за дві колонки й заходять у вільне місце перед автором */
+  @media (min-width: 1440px) {
+    .menus {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: var(--space-20);
+      min-width: max-content;
     }
   }
 </style>

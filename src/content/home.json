@@ -543,6 +543,10 @@
       }
     ],
     "copyright": "© 2026 NORDBLOCK. Усі права захищені.",
+    "author": {
+      "label": "Розробка — NXFFUX DESIGN",
+      "href": "https://nxffux.framer.website/"
+    },
     "wordmark": "nordblock"
   }
 }

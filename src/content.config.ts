@@ -111,6 +111,7 @@ const homeSchema = ({ image }: SchemaContext) => {
       info: z.array(z.object({ label: text, text, href: href.optional() })),
       policies: z.array(link),
       copyright: text,
+      author: link,
       wordmark: text,
     }),
   });
