@@ -1,6 +1,6 @@
 ---
 # ЧЕРНЕТКА: переклад legal/offer.md. Перед публікацією заповнити ті самі місця у [квадратних дужках] і перевірити текст з юристом
-title: Offer agreement
+title: Offer Agreement
 description: NORDBLOCK offer agreement
 ---
 
@@ -130,7 +130,7 @@ Version dated [date]
 
 ## 14. Personal data
 
-The Contractor processes the Customer's personal data in accordance with the laws of Ukraine and the [Privacy policy](/en/privacy).
+The Contractor processes the Customer's personal data in accordance with the laws of Ukraine and the [Privacy Policy](/en/privacy).
 
 ## 15. Dispute resolution
 

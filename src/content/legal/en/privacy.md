@@ -1,5 +1,5 @@
 ---
-title: Privacy policy
+title: Privacy Policy
 description: NORDBLOCK privacy policy
 ---
 
