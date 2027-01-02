@@ -1,0 +1,97 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Button from './ui/Button.astro';
+
+type Props = CollectionEntry<'site'>['data']['cookies'];
+
+const { label, text, policy, accept, decline } = Astro.props;
+---
+
+<section class="cookies" aria-label={label} hidden>
+  <p class="text body">{text} <a href={policy.href}>{policy.label}</a>.</p>
+  <div class="buttons">
+    <div class="accept" data-consent="accepted"><Button label={accept} variant="light" full /></div>
+    <button class="decline button-text" type="button" data-consent="declined">{decline}</button>
+  </div>
+</section>
+
+<script>
+  // Вибір зберігається в браузері: accepted або declined. Банер видно, доки відвідувач не вибрав
+  const KEY = 'cookie-consent';
+  const banner = document.querySelector<HTMLElement>('.cookies')!;
+
+  banner.hidden = localStorage.getItem(KEY) !== null;
+  banner.querySelectorAll<HTMLElement>('[data-consent]').forEach((choice) => {
+    choice.addEventListener('click', () => {
+      localStorage.setItem(KEY, choice.dataset.consent!);
+      banner.hidden = true;
+    });
+  });
+</script>
+
+<style>
+  /* Нижче за navbar і меню, але поверх секцій */
+  .cookies {
+    position: fixed;
+    inset: auto var(--page-padding) var(--page-padding);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+    max-width: calc(var(--space-100) * 7.2);
+    margin-inline: auto;
+    padding: var(--space-20);
+    background: var(--color-500);
+    color: var(--color-100);
+  }
+
+  .cookies[hidden] {
+    display: none;
+  }
+
+  .text a {
+    color: var(--color-brand);
+  }
+
+  .buttons {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-10);
+  }
+
+  .accept,
+  .decline {
+    flex: 1;
+  }
+
+  .decline {
+    padding: var(--space-20);
+    white-space: nowrap;
+  }
+
+  .decline:hover {
+    color: var(--color-brand);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .decline {
+      transition: color 0.2s;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .cookies {
+      flex-direction: row;
+    }
+
+    .text {
+      flex: 1;
+    }
+
+    .accept,
+    .decline {
+      flex: none;
+    }
+  }
+</style>

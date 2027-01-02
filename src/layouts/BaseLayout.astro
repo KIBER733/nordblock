@@ -5,12 +5,13 @@ import '@fontsource/ibm-plex-sans/latin-500.css';
 import '../styles/variables.css';
 import '../styles/global.css';
 import type { CollectionEntry } from 'astro:content';
+import CookieBanner from '../components/CookieBanner.astro';
 import { getLocale } from '../scripts/locale';
 
 type Props = CollectionEntry<'site'>['data'];
 
 const { paths } = getLocale(Astro.url.pathname);
-const { lang, title, description, favicon, ogImage } = Astro.props;
+const { lang, title, description, favicon, ogImage, cookies } = Astro.props;
 // Соцмережам потрібні повні адреси. Домен береться з `site` в astro.config.mjs
 const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
 ---
@@ -42,6 +43,7 @@ const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url).href;
   </head>
   <body>
     <slot />
+    <CookieBanner {...cookies} />
     <script>
       import '../scripts/reveal';
     </script>

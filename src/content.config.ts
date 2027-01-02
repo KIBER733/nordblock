@@ -12,6 +12,14 @@ const site = defineCollection({
       description: z.string(),
       favicon: image(),
       ogImage: z.object({ src: image(), alt: z.string() }),
+      // text — речення перед посиланням на політику
+      cookies: z.object({
+        label: z.string(),
+        text: z.string(),
+        policy: z.object({ label: z.string(), href: z.string().transform(withBase) }),
+        accept: z.string(),
+        decline: z.string(),
+      }),
     }),
 });
 

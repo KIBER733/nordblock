@@ -6,5 +6,15 @@
   "ogImage": {
     "src": "../assets/home/og-image.jpg",
     "alt": "NORDBLOCK modular home in a pine forest"
+  },
+  "cookies": {
+    "label": "Cookies",
+    "text": "We use cookies to enhance your experience, analyze site traffic and deliver personalized content. Read our",
+    "policy": {
+      "label": "Privacy Policy",
+      "href": "/en/privacy"
+    },
+    "accept": "Accept",
+    "decline": "Decline"
   }
 }

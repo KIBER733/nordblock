@@ -16,7 +16,7 @@ const { logo, tagline, menu, social, info, policies, copyright, author, wordmark
       <nav>
         <ul class="links">{menu.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
       </nav>
-      <ul class="links">{social.map((link) => <li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>)}</ul>
+      <ul class="links social">{social.map((link) => <li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>)}</ul>
     </div>
     <hr class="divider" />
     {
@@ -222,7 +222,10 @@ const { logo, tagline, menu, social, info, policies, copyright, author, wordmark
     }
 
     .grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      /* Крайні колонки вдвічі вужчі. Поки меню не вміщається в одну лінію, воно переноситься */
+      grid-template-columns:
+        minmax(max-content, 1fr) minmax(0, 2fr)
+        minmax(max-content, 2fr) minmax(max-content, 1fr);
       gap: var(--space-40) var(--space-20);
     }
 
@@ -231,14 +234,26 @@ const { logo, tagline, menu, social, info, policies, copyright, author, wordmark
       justify-self: start;
     }
 
+    /* Меню стоїть над графіком роботи, соцмережі — над виробництвом */
     .menus {
-      grid-column: 2 / 4;
+      display: contents;
+    }
+
+    nav,
+    .social {
+      grid-row: 1;
       align-self: center;
-      gap: var(--space-10);
+    }
+
+    nav {
+      grid-column: 2;
+    }
+
+    .social {
+      grid-column: 3;
     }
 
     .links {
-      flex-wrap: nowrap;
       justify-content: flex-start;
     }
 
@@ -255,13 +270,11 @@ const { logo, tagline, menu, social, info, policies, copyright, author, wordmark
     }
   }
 
-  /* Меню й соцмережі в один ряд. На ноутбуках вони ширші за дві колонки й заходять у вільне місце перед автором */
   @media (min-width: 1440px) {
-    .menus {
-      flex-direction: row;
-      justify-content: space-between;
-      gap: var(--space-20);
-      min-width: max-content;
+    .grid {
+      grid-template-columns:
+        minmax(max-content, 1fr) minmax(max-content, 2fr)
+        minmax(max-content, 2fr) minmax(max-content, 1fr);
     }
   }
 </style>
